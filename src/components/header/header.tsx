@@ -10,7 +10,7 @@ import { cn } from '@/utils'
 
 export function Header() {
   return (
-    <header className="bg-band text-band-foreground sticky top-0 z-20">
+    <header className="surface-band sticky top-0 z-20">
       <MaxWidthWrapper className="flex h-(--navbar-height) items-center justify-between gap-4">
         <HomeLink />
         <nav
