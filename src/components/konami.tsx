@@ -32,7 +32,7 @@ function triggerEasterEgg() {
     particleCount: 150,
     spread: 100,
     origin: { y: 0.6 },
-    colors: ['#2aaf3d', '#cdeb9a', '#b9e173', '#9e7853', '#fff6e0', '#f97f95'],
+    colors: ['#ffc247', '#6cc4f5', '#f97f95', '#fff6e0', '#2aaf3d', '#e2543a'],
     zIndex: 9999,
     disableForReducedMotion: true,
   })
@@ -121,14 +121,14 @@ export default function Konami() {
         }
       `}</style>
       <div className="animate-in slide-in-from-bottom-5 fade-in fixed right-6 bottom-6 z-[9999] duration-300">
-        <div className="border-footer-link relative overflow-hidden border-2 bg-[#14261a] p-4">
+        <div className="border-footer-link relative overflow-hidden border-2 bg-[#1c1829] p-4">
           {progress === KONAMI_CODE.length ? (
             <div className="text-footer-link flex h-8 items-center justify-center font-mono font-bold">
               Cheat Code Activated! 🚀
             </div>
           ) : (
             <div className="flex flex-col gap-2">
-              <span className="text-xs font-medium text-[#e6f2dc]">
+              <span className="text-xs font-medium text-[#f4efe6]">
                 Secret sequence detected:
               </span>
               <div className="flex items-center gap-1.5 pb-1">
@@ -142,12 +142,12 @@ export default function Konami() {
                       className={clsx(
                         'flex h-7 min-w-[28px] items-center justify-center rounded border px-1.5 font-sans text-sm font-semibold transition-all duration-200',
                         isPressed &&
-                          'border-footer-link bg-footer-link text-[#14261a]',
+                          'border-footer-link bg-footer-link text-[#1c1829]',
                         isNext &&
                           'border-footer-link text-footer-link scale-110 animate-pulse bg-transparent',
                         !isPressed &&
                           !isNext &&
-                          'border-[#4b5f50] bg-transparent text-[#a3b8a5]',
+                          'border-[#5c566e] bg-transparent text-[#aca5bd]',
                       )}
                     >
                       {KEY_LABELS[key]}

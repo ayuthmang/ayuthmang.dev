@@ -299,7 +299,7 @@ function Rail({
         style={{ left: RAIL_X - 1, top: start, height: end - start }}
       />
       <span
-        className="bg-ground absolute w-0.5"
+        className="bg-rail absolute w-0.5"
         style={{ left: RAIL_X - 1, top: start, height: progressY - start }}
       />
       {nodes.map((node, i) => {
@@ -309,7 +309,7 @@ function Rail({
             key={i}
             className={cn(
               'absolute',
-              node.y <= progressY ? 'bg-ground' : 'bg-border',
+              node.y <= progressY ? 'bg-rail' : 'bg-border',
             )}
             style={{
               top: node.y - size / 2,

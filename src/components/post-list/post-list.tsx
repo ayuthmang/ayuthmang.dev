@@ -7,6 +7,11 @@ import { cn } from '@/utils'
 
 type Filter = 'all' | PostListItem['lang']
 
+const LANGUAGE_COLOR: Record<PostListItem['lang'], string> = {
+  en: 'bg-lang-en',
+  th: 'bg-lang-th',
+}
+
 const FILTERS: { value: Filter; label: string; lang?: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'en', label: 'English' },
@@ -54,6 +59,15 @@ export function PostList({ heading, posts, detailed = false }: PostListProps) {
                     : 'hover:bg-accent',
                 )}
               >
+                {value === 'all' ? null : (
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'mr-2 inline-block size-2.5',
+                      LANGUAGE_COLOR[value],
+                    )}
+                  />
+                )}
                 {label}
               </button>
             ))}
@@ -69,8 +83,15 @@ export function PostList({ heading, posts, detailed = false }: PostListProps) {
           >
             <time
               dateTime={post.isoDate}
-              className="text-muted-foreground w-28 shrink-0 tabular-nums"
+              className="text-muted-foreground w-34 shrink-0 tabular-nums"
             >
+              <span
+                aria-hidden
+                className={cn(
+                  'mr-3 inline-block size-2.5',
+                  LANGUAGE_COLOR[post.lang],
+                )}
+              />
               {post.displayDate}
             </time>
             <div className="min-w-0 flex-1">

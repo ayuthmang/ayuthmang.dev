@@ -15,8 +15,8 @@ const STYLES = {
     Icon: InfoCircledIcon,
   },
   warning: {
-    container: 'border-ground bg-background text-foreground',
-    icon: 'text-ground dark:text-[#d9a77f]',
+    container: 'border-rail bg-background text-foreground',
+    icon: 'text-rail',
     Icon: ExclamationTriangleIcon,
   },
 } as const

@@ -60,7 +60,7 @@ export function TableOfContents({
       {/* Small screens: a progress bar under the header plus a floating outline button. */}
       <div
         aria-hidden
-        className="bg-link fixed inset-x-0 top-(--navbar-height) z-10 h-1 lg:hidden"
+        className="bg-rail fixed inset-x-0 top-(--navbar-height) z-10 h-1 lg:hidden"
         style={{
           clipPath: `inset(0 ${100 - progress * 100}% 0 0)`,
         }}

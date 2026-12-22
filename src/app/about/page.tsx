@@ -104,7 +104,7 @@ function AboutPage() {
             <p>
               Beyond code, I enjoy{' '}
               <Tooltip>
-                <TooltipTrigger className="bg-band text-band-foreground focus-visible:outline-ring cursor-pointer px-1 font-semibold focus-visible:outline-3">
+                <TooltipTrigger className="bg-highlight text-highlight-foreground focus-visible:outline-ring cursor-pointer px-1 font-semibold focus-visible:outline-3">
                   exploring vulnerabilities
                 </TooltipTrigger>
                 <TooltipContent className="flex flex-col items-center p-4">
@@ -175,7 +175,7 @@ function AboutPage() {
         </Section>
 
         <Section title="Highlights">
-          <ul className="marker:text-ground max-w-[680px] list-[square] space-y-3 pl-5">
+          <ul className="marker:text-rail max-w-[680px] list-[square] space-y-3 pl-5">
             {HIGHLIGHTS.map((highlight) => (
               <li key={highlight} className="pl-1">
                 {highlight}

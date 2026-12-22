@@ -13,6 +13,7 @@ import {
 
 const TITLE = 'Notes from outside the shell'
 const BYLINE = 'Ayuth Mangmesap'
+const TILES = ['#f97f95', '#6cc4f5', '#fff6e0', '#ffc247']
 
 export const alt = `${TITLE}. ${BYLINE}'s blog, with Kala the pixel-art frog.`
 export const size = { width: 1200, height: 630 }
@@ -75,9 +76,8 @@ export default async function OpenGraphImage() {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        background: '#b9e173',
-        color: '#14261a',
-        borderBottom: `32px solid ${MASCOT_PALETTE.N}`,
+        background: '#211c31',
+        color: '#f4efe6',
       }}
     >
       <div
@@ -91,6 +91,7 @@ export default async function OpenGraphImage() {
         <div
           style={{
             marginTop: 20,
+            color: '#ffc247',
             maxWidth: 900,
             fontSize: 104,
             lineHeight: 1.04,
@@ -106,11 +107,23 @@ export default async function OpenGraphImage() {
           alignItems: 'flex-end',
           justifyContent: 'flex-end',
           gap: 32,
-          paddingRight: 72,
+          padding: '0 72px 32px 0',
         }}
       >
         <Sprite pose="gaze" width={272} />
         <Sprite pose="emptyShell" width={192} />
+      </div>
+      <div style={{ position: 'absolute', bottom: 0, display: 'flex' }}>
+        {Array.from({ length: 10 }, (_, index) => (
+          <div
+            key={index}
+            style={{
+              width: 120,
+              height: 32,
+              background: TILES[index % TILES.length],
+            }}
+          />
+        ))}
       </div>
     </div>,
     {

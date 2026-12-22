@@ -8,69 +8,88 @@
 @custom-variant lang-th (&:lang(th));
 
 /*
-  Colours come from Kala's sprite (see mascot.utils.ts): his green, his lime
-  belly and the brown of the coconut shell he climbed out of. Light mode is a
-  day at the pond, dark mode is the same pond at night.
+  Colours come from the small details of Kala's sprite (see mascot.utils.ts),
+  not his green, so he stays the only green thing on the page: his pink tongue,
+  his blue tear and the cream of the coconut, plus mango. Dark is the default.
 */
 :root {
-  --background: #fafdf4;
-  --foreground: #14261a;
-  --card: #fafdf4;
-  --card-foreground: #14261a;
-  --popover: #fafdf4;
-  --popover-foreground: #14261a;
-  --primary: #14261a;
-  --primary-foreground: #fafdf4;
-  --secondary: #e9f3d8;
-  --secondary-foreground: #14261a;
-  --muted: #eef5e2;
-  --muted-foreground: #4b5f50;
-  --accent: #e3f1cc;
-  --accent-foreground: #14261a;
+  --background: #fdfcff;
+  --foreground: #1c1829;
+  --card: #fdfcff;
+  --card-foreground: #1c1829;
+  --popover: #ffffff;
+  --popover-foreground: #1c1829;
+  --primary: #1c1829;
+  --primary-foreground: #fdfcff;
+  --secondary: #ece9f5;
+  --secondary-foreground: #1c1829;
+  --muted: #f3f1f9;
+  --muted-foreground: #5c566e;
+  --accent: #dff1fd;
+  --accent-foreground: #1c1829;
   --destructive: #b3261e;
-  --border: #c9d6bf;
-  --input: #c9d6bf;
-  --ring: #17692a;
+  --border: #d6d1e3;
+  --input: #d6d1e3;
+  --ring: #0b62a3;
 
-  /* The band across the top of every page, and the ground it stands on. */
-  --band: #b9e173;
-  --band-foreground: #14261a;
-  --ground: #634632;
-  --link: #17692a;
-  --footer: #14261a;
-  --footer-foreground: #e6f2dc;
-  --footer-link: #cdeb9a;
+  /* The band across the top of every page. */
+  --band: #ffc247;
+  --band-foreground: #1c1829;
+  --band-title: #1c1829;
+  --link: #0b62a3;
+  --rail: #c42e5a;
+  --highlight: #ffc247;
+  --highlight-foreground: #1c1829;
+  --footer: #1c1829;
+  --footer-foreground: #f4efe6;
+  --footer-link: #ffc247;
 
-  --color-backdrop: rgb(20 38 26 / 0.6);
+  /* One colour per writing language. */
+  --lang-en: #0b62a3;
+  --lang-th: #c42e5a;
+
+  /* The pixel tiles that run under the band. */
+  --tile-1: #f97f95;
+  --tile-2: #6cc4f5;
+  --tile-3: #fff6e0;
+  --tile-4: #e2543a;
+
+  --color-backdrop: rgb(28 24 41 / 0.6);
   --navbar-height: 4rem;
   color-scheme: light;
 }
 
 .dark {
-  --background: #0f1a13;
-  --foreground: #e6f2dc;
-  --card: #0f1a13;
-  --card-foreground: #e6f2dc;
-  --popover: #17271c;
-  --popover-foreground: #e6f2dc;
-  --primary: #b9e173;
-  --primary-foreground: #14261a;
-  --secondary: #203527;
-  --secondary-foreground: #e6f2dc;
-  --muted: #18281d;
-  --muted-foreground: #a3b8a5;
-  --accent: #263f2e;
-  --accent-foreground: #e6f2dc;
+  --background: #13111c;
+  --foreground: #f4efe6;
+  --card: #13111c;
+  --card-foreground: #f4efe6;
+  --popover: #1e1a2b;
+  --popover-foreground: #f4efe6;
+  --primary: #ffc247;
+  --primary-foreground: #1c1829;
+  --secondary: #2a2539;
+  --secondary-foreground: #f4efe6;
+  --muted: #1e1a2b;
+  --muted-foreground: #aca5bd;
+  --accent: #2a2539;
+  --accent-foreground: #f4efe6;
   --destructive: #f28b82;
-  --border: #2c4032;
-  --input: #3a5341;
-  --ring: #b9e173;
+  --border: #332d45;
+  --input: #443c5a;
+  --ring: #ffc247;
 
-  --band: #1e4029;
-  --band-foreground: #e6f2dc;
-  --ground: #7d5a41;
-  --link: #b9e173;
-  --footer: #09110c;
+  --band: #211c31;
+  --band-foreground: #f4efe6;
+  --band-title: #ffc247;
+  --link: #6cc4f5;
+  --rail: #f97f95;
+  --footer: #0c0a13;
+
+  --lang-en: #6cc4f5;
+  --lang-th: #f97f95;
+
+  --tile-4: #ffc247;
 
   --color-backdrop: rgb(0 0 0 / 0.65);
   color-scheme: dark;
@@ -103,7 +122,12 @@
   --color-ring: var(--ring);
   --color-band: var(--band);
   --color-band-foreground: var(--band-foreground);
-  --color-ground: var(--ground);
+  --color-band-title: var(--band-title);
+  --color-rail: var(--rail);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-lang-en: var(--lang-en);
+  --color-lang-th: var(--lang-th);
   --color-link: var(--link);
   --color-footer: var(--footer);
   --color-footer-foreground: var(--footer-foreground);
@@ -132,9 +156,22 @@
   }
 
   ::selection {
-    color: #14261a;
-    background-color: #b9e173;
+    color: var(--highlight-foreground);
+    background-color: var(--highlight);
   }
+}
+
+/* A row of square tiles, for Kala to stand on. */
+@utility pixel-tiles {
+  height: 1rem;
+  background-image: linear-gradient(
+    to right,
+    var(--tile-1) 25%,
+    var(--tile-2) 25% 50%,
+    var(--tile-3) 50% 75%,
+    var(--tile-4) 75%
+  );
+  background-size: 16rem 100%;
 }
 
 /*
@@ -149,7 +186,7 @@
   --tw-prose-links: var(--link);
   --tw-prose-bold: var(--foreground);
   --tw-prose-counters: var(--muted-foreground);
-  --tw-prose-bullets: var(--ground);
+  --tw-prose-bullets: var(--rail);
   --tw-prose-hr: var(--border);
   --tw-prose-quotes: var(--band-foreground);
   --tw-prose-captions: var(--muted-foreground);
