@@ -4,7 +4,7 @@ import React from 'react'
 import { cn } from '@/utils'
 import { Mascot } from './mascot'
 import { MascotGaze } from './mascot-gaze'
-import { MASCOT_GREETINGS } from './mascot.utils'
+import { MASCOT_GREETINGS, type GazeOffset } from './mascot.utils'
 import styles from './mascot-buddy.module.css'
 
 const GREETING_DURATION_MS = 1800
@@ -15,13 +15,22 @@ export type MascotBuddyProps = {
   /** Rendered width in CSS pixels. Use a multiple of 16. */
   size?: number
   className?: string
+  /** Classes for the sprite itself, e.g. to let it scale with its container. */
+  spriteClassName?: string
+  /** Where he looks until the pointer first moves. */
+  rest?: GazeOffset
 }
 
 /**
  * Kala as a little companion: his eyes follow the pointer, and when you click
  * or tap him he hops and says hi.
  */
-export function MascotBuddy({ size = 96, className }: MascotBuddyProps) {
+export function MascotBuddy({
+  size = 96,
+  className,
+  spriteClassName,
+  rest,
+}: MascotBuddyProps) {
   const [greeting, setGreeting] = React.useState<Greeting | null>(null)
   const greetingCount = React.useRef(0)
   const timeout = React.useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -46,7 +55,7 @@ export function MascotBuddy({ size = 96, className }: MascotBuddyProps) {
             key={greeting.id}
             className={cn(
               styles.bubble,
-              'rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-sm font-semibold whitespace-nowrap text-gray-900 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100',
+              'border-foreground bg-background text-foreground border-2 px-2.5 py-0.5 text-sm font-semibold whitespace-nowrap',
             )}
           >
             {greeting.text}
@@ -57,7 +66,7 @@ export function MascotBuddy({ size = 96, className }: MascotBuddyProps) {
         type="button"
         onClick={greet}
         aria-label="Say hi to Kala"
-        className="cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
+        className="focus-visible:outline-ring max-w-full cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-4"
       >
         {/* The key restarts the hop on every click. */}
         <span
@@ -65,9 +74,9 @@ export function MascotBuddy({ size = 96, className }: MascotBuddyProps) {
           className={cn('block', greeting && styles.hop)}
         >
           {greeting ? (
-            <Mascot pose="happy" size={size} />
+            <Mascot pose="happy" size={size} className={spriteClassName} />
           ) : (
-            <MascotGaze size={size} />
+            <MascotGaze size={size} rest={rest} className={spriteClassName} />
           )}
         </span>
       </button>

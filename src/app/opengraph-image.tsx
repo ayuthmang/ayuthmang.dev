@@ -1,96 +1,123 @@
 import { ImageResponse } from 'next/og'
- 
-export const runtime = 'edge'
-export const alt = 'Ayuth Mangmesap - Full-Stack Developer'
-export const size = {
-  width: 1200,
-  height: 630,
-}
+import {
+  GAZE_HEADLINE,
+  MASCOT_PALETTE,
+  MASCOT_POSES,
+  MASCOT_PUPILS,
+  MASCOT_PUPIL_SIZE,
+  spriteSize,
+  spriteToPaths,
+  type MascotColorKey,
+  type MascotPose,
+} from '@/components/mascot/mascot.utils'
+
+const TITLE = 'Notes from outside the shell'
+const BYLINE = 'Ayuth Mangmesap'
+
+export const alt = `${TITLE}. ${BYLINE}'s blog, with Kala the pixel-art frog.`
+export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
- 
-export default async function Image() {
+
+/** Only the letters used here, so the download is a few kilobytes. */
+async function loadFont(text: string): Promise<ArrayBuffer | null> {
+  try {
+    const css = await fetch(
+      `https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@700&text=${encodeURIComponent(text)}`,
+    ).then((response) => response.text())
+    const url = css.match(/src: url\((.+?)\) format\('(?:opentype|truetype)'\)/)
+    if (!url) return null
+    const font = await fetch(url[1])
+    return font.ok ? await font.arrayBuffer() : null
+  } catch {
+    // The image still renders in the built-in font.
+    return null
+  }
+}
+
+function Sprite({ pose, width }: { pose: MascotPose; width: number }) {
+  const rows = MASCOT_POSES[pose]
+  const box = spriteSize(rows)
+
+  return (
+    <svg
+      width={width}
+      height={(width * box.height) / box.width}
+      viewBox={`0 0 ${box.width} ${box.height}`}
+      shapeRendering="crispEdges"
+    >
+      {spriteToPaths(rows).map(({ key, d }) => (
+        <path key={key} fill={MASCOT_PALETTE[key as MascotColorKey]} d={d} />
+      ))}
+      {pose === 'gaze'
+        ? MASCOT_PUPILS.map((pupil) => (
+            <rect
+              key={pupil.x}
+              x={pupil.x + GAZE_HEADLINE.x}
+              y={pupil.y + GAZE_HEADLINE.y}
+              width={MASCOT_PUPIL_SIZE}
+              height={MASCOT_PUPIL_SIZE}
+              fill={MASCOT_PALETTE.K}
+            />
+          ))
+        : null}
+    </svg>
+  )
+}
+
+export default async function OpenGraphImage() {
+  const font = await loadFont(TITLE + BYLINE)
+
   return new ImageResponse(
-    (
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        background: '#b9e173',
+        color: '#14261a',
+        borderBottom: `32px solid ${MASCOT_PALETTE.N}`,
+      }}
+    >
       <div
         style={{
-          background: 'linear-gradient(to bottom right, #020617, #0f172a, #1e293b)',
-          width: '100%',
-          height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '80px',
+          padding: '64px 72px 0',
         }}
       >
+        <div style={{ fontSize: 40 }}>{BYLINE}</div>
         <div
           style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: 'rgba(255, 255, 255, 0.03)',
-            border: '2px solid rgba(255, 255, 255, 0.05)',
-            borderRadius: '32px',
-            padding: '80px',
-            width: '100%',
-            height: '100%',
-            boxShadow: '0 30px 60px rgba(0, 0, 0, 0.4)',
+            marginTop: 20,
+            maxWidth: 900,
+            fontSize: 104,
+            lineHeight: 1.04,
+            letterSpacing: -3,
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              fontSize: '96px',
-              fontWeight: 800,
-              color: '#f8fafc',
-              marginBottom: '32px',
-              letterSpacing: '-4px',
-              textShadow: '0 2px 20px rgba(0,0,0,0.5)',
-            }}
-          >
-            AYUTH MANGMESAP
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              fontSize: '42px',
-              fontWeight: 500,
-              color: '#94a3b8',
-              textAlign: 'center',
-              lineHeight: 1.4,
-              maxWidth: '85%',
-              textShadow: '0 2px 10px rgba(0,0,0,0.5)',
-            }}
-          >
-            Full-Stack Developer specializing in React, Next.js, and Node.js
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '24px',
-              marginTop: '64px',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                fontSize: '28px',
-                color: '#38bdf8',
-                fontWeight: 600,
-                letterSpacing: '2px',
-                textTransform: 'uppercase',
-              }}
-            >
-              ayuthmang.dev
-            </div>
-          </div>
+          {TITLE}
         </div>
       </div>
-    ),
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'flex-end',
+          justifyContent: 'flex-end',
+          gap: 32,
+          paddingRight: 72,
+        }}
+      >
+        <Sprite pose="gaze" width={272} />
+        <Sprite pose="emptyShell" width={192} />
+      </div>
+    </div>,
     {
       ...size,
-    }
+      fonts: font
+        ? [{ name: 'Bai Jamjuree', data: font, weight: 700, style: 'normal' }]
+        : undefined,
+    },
   )
 }

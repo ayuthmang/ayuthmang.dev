@@ -1,13 +1,15 @@
 'use client'
 
 import React from 'react'
-import { cn } from '@/utils'
 import type { Heading } from '@/lib/headings'
-import styles from './table-of-contents.module.css'
 import type { SectionPosition } from './table-of-contents.utils'
 import { MobileOutline } from './mobile-outline'
 import { Outline, OutlineFooter, OutlineHeader } from './outline'
-import { scrollBehavior, usePinnedIndex, useReadingState } from './use-reading-state'
+import {
+  scrollBehavior,
+  usePinnedIndex,
+  useReadingState,
+} from './use-reading-state'
 
 type TableOfContentsProps = {
   headings: Heading[]
@@ -17,7 +19,11 @@ type TableOfContentsProps = {
   readingTime: number
 }
 
-export function TableOfContents({ headings, contentId, readingTime }: TableOfContentsProps) {
+export function TableOfContents({
+  headings,
+  contentId,
+  readingTime,
+}: TableOfContentsProps) {
   const reading = useReadingState(headings, contentId)
   const [pinnedIndex, pin] = usePinnedIndex()
   const { progress } = reading
@@ -26,7 +32,10 @@ export function TableOfContents({ headings, contentId, readingTime }: TableOfCon
       ? reading.section
       : {
           index: pinnedIndex,
-          fraction: reading.section.index === pinnedIndex ? reading.section.fraction : 0,
+          fraction:
+            reading.section.index === pinnedIndex
+              ? reading.section.fraction
+              : 0,
         }
 
   const jumpTo = (id: string, index: number) => {
@@ -39,17 +48,20 @@ export function TableOfContents({ headings, contentId, readingTime }: TableOfCon
 
   const backToTop = () => {
     window.scrollTo({ top: 0, behavior: scrollBehavior() })
-    history.replaceState(null, '', window.location.pathname + window.location.search)
+    history.replaceState(
+      null,
+      '',
+      window.location.pathname + window.location.search,
+    )
   }
 
   return (
-    <div className={cn(styles.root, 'contents')}>
-      {/* Small screens: a gradient bar under the header plus a floating outline button. */}
+    <div className="contents">
+      {/* Small screens: a progress bar under the header plus a floating outline button. */}
       <div
         aria-hidden
-        className="fixed inset-x-0 top-(--navbar-height) z-10 h-0.5 lg:hidden"
+        className="bg-link fixed inset-x-0 top-(--navbar-height) z-10 h-1 lg:hidden"
         style={{
-          backgroundImage: 'var(--toc-gradient-x)',
           clipPath: `inset(0 ${100 - progress * 100}% 0 0)`,
         }}
       />
@@ -67,14 +79,17 @@ export function TableOfContents({ headings, contentId, readingTime }: TableOfCon
           <OutlineHeader
             className="mb-4"
             progress={progress}
-            title={<p className="font-header text-sm font-semibold tracking-tight">On this page</p>}
+            title={
+              <p className="font-header text-lg font-bold">On this page</p>
+            }
           />
           {headings.length > 0 ? (
             <Outline
               headings={headings}
               section={section}
+              progress={progress}
               onJump={jumpTo}
-              className="max-h-[calc(100vh-15rem)]"
+              className="max-h-[calc(100vh-16rem)]"
             />
           ) : null}
           <OutlineFooter

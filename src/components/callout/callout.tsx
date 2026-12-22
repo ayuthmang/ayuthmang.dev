@@ -10,13 +10,13 @@ export type CalloutProps = {
 
 const STYLES = {
   info: {
-    container: 'border-blue-500/30 bg-blue-500/10 text-foreground',
-    icon: 'text-blue-500',
+    container: 'border-transparent bg-accent text-foreground',
+    icon: 'text-link',
     Icon: InfoCircledIcon,
   },
   warning: {
-    container: 'border-amber-500/30 bg-amber-500/10 text-foreground',
-    icon: 'text-amber-500',
+    container: 'border-ground bg-background text-foreground',
+    icon: 'text-ground dark:text-[#d9a77f]',
     Icon: ExclamationTriangleIcon,
   },
 } as const
@@ -31,7 +31,7 @@ export function Callout({ type = 'info', title, children }: CalloutProps) {
   return (
     <div
       className={cn(
-        'not-prose my-6 flex gap-3 rounded-lg border p-4 text-sm',
+        'not-prose my-6 flex gap-3 rounded-lg border-2 p-5 text-base',
         container,
       )}
     >

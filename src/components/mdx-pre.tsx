@@ -3,7 +3,11 @@
 import React, { useRef, useState } from 'react'
 import { CheckIcon, CopyIcon } from '@radix-ui/react-icons'
 
-export function Pre({ children, className, ...props }: React.ComponentProps<'pre'>) {
+export function Pre({
+  children,
+  className,
+  ...props
+}: React.ComponentProps<'pre'>) {
   const preRef = useRef<HTMLPreElement>(null)
   const [isCopied, setIsCopied] = useState(false)
 
@@ -23,13 +27,13 @@ export function Pre({ children, className, ...props }: React.ComponentProps<'pre
       <button
         disabled={isCopied}
         onClick={copy}
-        className="absolute right-3 top-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md border bg-gray-100/20 backdrop-blur-md opacity-0 transition-all hover:bg-gray-200/40 focus-visible:opacity-100 group-hover:opacity-100 disabled:pointer-events-none disabled:opacity-50 dark:border-gray-800/50 dark:bg-gray-800/30 dark:hover:bg-gray-800/50"
+        className="bg-background hover:bg-accent absolute top-3 right-3 z-10 inline-flex h-8 w-8 items-center justify-center border opacity-0 transition-all group-hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none disabled:opacity-50"
         aria-label="Copy code"
       >
         {isCopied ? (
-          <CheckIcon className="h-4 w-4 text-green-500" />
+          <CheckIcon className="text-link h-4 w-4" />
         ) : (
-          <CopyIcon className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+          <CopyIcon className="text-muted-foreground h-4 w-4" />
         )}
       </button>
     </div>

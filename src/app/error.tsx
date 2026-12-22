@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import Link from 'next/link'
 import Mascot from '@/components/mascot'
+import PageBand, { BandTitle } from '@/components/page-band'
 import { Button } from '@/components/ui/button'
 
 type ErrorPageProps = {
@@ -16,20 +17,26 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
   }, [error])
 
   return (
-    <div className="flex min-h-96 w-full flex-col items-center justify-center gap-3 text-center">
+    <PageBand className="flex flex-wrap items-end justify-between gap-10 pb-0 md:pb-0">
+      <div className="max-w-xl md:pb-16">
+        <BandTitle>Something went wrong</BandTitle>
+        <p className="mt-5 text-xl">
+          This page failed to load. Trying again often fixes it.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button size="lg" onClick={reset}>
+            Try again
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link href="/">Go home</Link>
+          </Button>
+        </div>
+      </div>
       <Mascot
         pose="sad"
-        size={160}
+        size={224}
         label="Kala the frog with a tear in his eye"
-        className="mb-3"
       />
-      <p className="text-xl">Something went wrong</p>
-      <div className="flex items-center gap-3">
-        <Button onClick={reset}>Try again</Button>
-        <Button asChild variant="outline">
-          <Link href="/">Go home</Link>
-        </Button>
-      </div>
-    </div>
+    </PageBand>
   )
 }

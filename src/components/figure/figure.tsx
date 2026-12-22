@@ -36,7 +36,7 @@ export function Figure({
         className="h-auto w-full rounded-xl"
       />
       {children ? (
-        <figcaption className="text-muted-foreground [&_a]:hover:text-foreground mt-2 text-center text-xs [&_a]:underline [&_a]:underline-offset-2">
+        <figcaption className="text-muted-foreground [&_a]:hover:text-foreground mt-3 text-sm [&_a]:underline [&_a]:underline-offset-2">
           {children}
         </figcaption>
       ) : null}

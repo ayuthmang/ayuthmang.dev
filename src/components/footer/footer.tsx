@@ -4,7 +4,7 @@ import MaxWidthWrapper from '../max-width-wrapper'
 import { PROFILE_LINKS, ROUTES } from '@/constants'
 
 const linkClassName =
-  'rounded-sm transition-colors hover:text-foreground focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none'
+  'text-footer-link flex min-h-11 items-center underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-footer-link'
 
 type FooterLinkProps = {
   href: string
@@ -31,49 +31,44 @@ function FooterLink({ href, external = false, children }: FooterLinkProps) {
 
 function Footer() {
   return (
-    <MaxWidthWrapper>
-      <footer className="text-muted-foreground border-border mt-16 border-t py-8 text-sm">
-        <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2022–present Ayuth Mangmesap. All rights reserved.</p>
-          <nav aria-label="Footer">
-            <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-              <li>
-                <FooterLink href={ROUTES.BLOG}>Blog</FooterLink>
-              </li>
-              <li>
-                <FooterLink href={ROUTES.ABOUT}>About</FooterLink>
-              </li>
-              <li>
-                <FooterLink href={ROUTES.FEED}>RSS</FooterLink>
-              </li>
-              <li aria-hidden className="text-border hidden sm:block">
-                |
-              </li>
-              <li>
-                <FooterLink external href={PROFILE_LINKS.GITHUB}>
-                  GitHub
-                </FooterLink>
-              </li>
-              <li>
-                <FooterLink external href={PROFILE_LINKS.MEDIUM}>
-                  Medium
-                </FooterLink>
-              </li>
-              <li>
-                <FooterLink external href={PROFILE_LINKS.DEV}>
-                  DEV
-                </FooterLink>
-              </li>
-              <li>
-                <FooterLink external href={PROFILE_LINKS.LINKEDIN}>
-                  LinkedIn
-                </FooterLink>
-              </li>
-            </ul>
-          </nav>
-        </div>
-      </footer>
-    </MaxWidthWrapper>
+    <footer className="bg-footer text-footer-foreground text-base">
+      <MaxWidthWrapper className="flex flex-col gap-4 py-10 md:flex-row md:items-center md:justify-between">
+        <p>© 2022–present Ayuth Mangmesap</p>
+        <nav aria-label="Footer">
+          <ul className="flex flex-wrap gap-x-6">
+            <li>
+              <FooterLink href={ROUTES.BLOG}>Writing</FooterLink>
+            </li>
+            <li>
+              <FooterLink href={ROUTES.ABOUT}>About</FooterLink>
+            </li>
+            <li>
+              <FooterLink href={ROUTES.FEED}>RSS</FooterLink>
+            </li>
+            <li>
+              <FooterLink external href={PROFILE_LINKS.GITHUB}>
+                GitHub
+              </FooterLink>
+            </li>
+            <li>
+              <FooterLink external href={PROFILE_LINKS.MEDIUM}>
+                Medium
+              </FooterLink>
+            </li>
+            <li>
+              <FooterLink external href={PROFILE_LINKS.DEV}>
+                DEV
+              </FooterLink>
+            </li>
+            <li>
+              <FooterLink external href={PROFILE_LINKS.LINKEDIN}>
+                LinkedIn
+              </FooterLink>
+            </li>
+          </ul>
+        </nav>
+      </MaxWidthWrapper>
+    </footer>
   )
 }
 

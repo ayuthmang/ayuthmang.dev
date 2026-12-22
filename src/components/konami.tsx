@@ -32,7 +32,7 @@ function triggerEasterEgg() {
     particleCount: 150,
     spread: 100,
     origin: { y: 0.6 },
-    colors: ['#26ccff', '#a25afd', '#ff5e7e', '#88ff5a', '#fcff42', '#ffa62d', '#ff36ff'],
+    colors: ['#2aaf3d', '#cdeb9a', '#b9e173', '#9e7853', '#fff6e0', '#f97f95'],
     zIndex: 9999,
     disableForReducedMotion: true,
   })
@@ -47,7 +47,12 @@ export default function Konami() {
 
     const handleKeyDown = (e: KeyboardEvent) => {
       // Ignore modifier keys that might break the sequence (like Shift for capital A/B)
-      if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') {
+      if (
+        e.key === 'Shift' ||
+        e.key === 'Control' ||
+        e.key === 'Alt' ||
+        e.key === 'Meta'
+      ) {
         return
       }
 
@@ -70,7 +75,7 @@ export default function Konami() {
         if (input.length === KONAMI_CODE.length) {
           triggerEasterEgg()
           input = []
-          
+
           // Clear progress after a few seconds so the success message dismisses
           timeout = setTimeout(() => setProgress(0), 3000)
         } else {
@@ -115,28 +120,34 @@ export default function Konami() {
           to { width: 0%; }
         }
       `}</style>
-      <div className="fixed bottom-6 right-6 z-[9999] animate-in slide-in-from-bottom-5 fade-in duration-300">
-        <div className="relative overflow-hidden rounded-xl border border-cyan-500/20 bg-slate-950/95 p-4 shadow-2xl shadow-cyan-500/10 backdrop-blur-md">
+      <div className="animate-in slide-in-from-bottom-5 fade-in fixed right-6 bottom-6 z-[9999] duration-300">
+        <div className="border-footer-link relative overflow-hidden border-2 bg-[#14261a] p-4">
           {progress === KONAMI_CODE.length ? (
-            <div className="flex h-8 items-center justify-center font-mono font-bold text-green-400">
+            <div className="text-footer-link flex h-8 items-center justify-center font-mono font-bold">
               Cheat Code Activated! 🚀
             </div>
           ) : (
             <div className="flex flex-col gap-2">
-              <span className="text-xs font-medium text-slate-400">Secret sequence detected:</span>
+              <span className="text-xs font-medium text-[#e6f2dc]">
+                Secret sequence detected:
+              </span>
               <div className="flex items-center gap-1.5 pb-1">
                 {KONAMI_CODE.map((key, index) => {
                   const isPressed = index < progress
                   const isNext = index === progress
-                  
+
                   return (
                     <kbd
                       key={index}
                       className={clsx(
-                        "flex h-7 min-w-[28px] items-center justify-center rounded border px-1.5 font-sans text-sm font-semibold transition-all duration-200",
-                        isPressed && "border-cyan-500/50 bg-cyan-500/10 text-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.2)]",
-                        isNext && "animate-pulse border-slate-500 bg-slate-800 text-slate-200 scale-110",
-                        !isPressed && !isNext && "border-slate-800 bg-slate-900 text-slate-600"
+                        'flex h-7 min-w-[28px] items-center justify-center rounded border px-1.5 font-sans text-sm font-semibold transition-all duration-200',
+                        isPressed &&
+                          'border-footer-link bg-footer-link text-[#14261a]',
+                        isNext &&
+                          'border-footer-link text-footer-link scale-110 animate-pulse bg-transparent',
+                        !isPressed &&
+                          !isNext &&
+                          'border-[#4b5f50] bg-transparent text-[#a3b8a5]',
                       )}
                     >
                       {KEY_LABELS[key]}
@@ -145,10 +156,10 @@ export default function Konami() {
                 })}
               </div>
               {/* Timeout Progress Bar */}
-              <div 
-                key={progress} 
-                className="absolute bottom-0 left-0 h-[3px] bg-cyan-500" 
-                style={{ animation: 'konami-shrink 5s linear forwards' }} 
+              <div
+                key={progress}
+                className="bg-footer-link absolute bottom-0 left-0 h-[3px]"
+                style={{ animation: 'konami-shrink 5s linear forwards' }}
               />
             </div>
           )}

@@ -194,7 +194,7 @@ export function PieChart({ data, caption }: PieChartProps) {
                     aria-label={`${label}: ${percent}%`}
                     tabIndex={0}
                     className={cn(
-                      'stroke-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 motion-safe:transition-opacity motion-safe:duration-150',
+                      'stroke-background focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity motion-safe:duration-150',
                       color.fill,
                       dimmed(index) ? 'opacity-40' : 'opacity-100',
                     )}

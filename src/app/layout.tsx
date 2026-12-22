@@ -1,12 +1,35 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
+import {
+  Bai_Jamjuree,
+  IBM_Plex_Sans,
+  IBM_Plex_Sans_Thai,
+} from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import Footer from '@/components/footer'
 import Header from '@/components/header'
 import React from 'react'
-import MaxWidthWrapper from '@/components/max-width-wrapper'
 import Providers from './providers'
 import Konami from '@/components/konami'
 import './globals.css'
+
+const bai = Bai_Jamjuree({
+  weight: ['600', '700'],
+  subsets: ['latin', 'thai'],
+  variable: '--font-bai',
+})
+
+const plex = IBM_Plex_Sans({
+  weight: ['400', '500', '600'],
+  style: ['normal', 'italic'],
+  subsets: ['latin'],
+  variable: '--font-plex',
+})
+
+const plexThai = IBM_Plex_Sans_Thai({
+  weight: ['400', '500', '600'],
+  subsets: ['thai'],
+  variable: '--font-plex-thai',
+})
 
 const siteUrl = 'https://ayuthmang-dev.vercel.app'
 
@@ -61,13 +84,24 @@ export const metadata: Metadata = {
   },
 }
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#b9e173' },
+    { media: '(prefers-color-scheme: dark)', color: '#1e4029' },
+  ],
+}
+
 export type RootLayoutProps = {
   children: React.ReactNode
 }
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${bai.variable} ${plex.variable} ${plexThai.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         {/*
           Advertised here rather than via `metadata.alternates.types`: Next.js
@@ -84,8 +118,16 @@ export default function RootLayout({ children }: RootLayoutProps) {
       <body suppressHydrationWarning={true}>
         <Konami />
         <Providers>
+          <a
+            href="#content"
+            className="bg-primary text-primary-foreground sr-only z-50 px-4 py-3 font-semibold focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+          >
+            Skip to content
+          </a>
           <Header />
-          <MaxWidthWrapper>{children}</MaxWidthWrapper>
+          <main id="content" className="flex-1">
+            {children}
+          </main>
           <Footer />
         </Providers>
         <Analytics />

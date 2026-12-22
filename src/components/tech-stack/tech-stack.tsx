@@ -125,9 +125,8 @@ function TechBadge({ tech }: { tech: Tech }) {
     <Tooltip>
       <TooltipTrigger
         aria-label={name}
-        className="group/tech flex size-12 items-center justify-center rounded-xl bg-gray-200 transition-all duration-300 ease-out outline-none hover:-translate-y-1 hover:bg-white hover:shadow-md focus-visible:-translate-y-1 focus-visible:ring-2 focus-visible:ring-blue-500 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:bg-gray-800 dark:hover:bg-gray-700 dark:hover:shadow-gray-950/50"
+        className="group/tech bg-muted hover:bg-accent focus-visible:ring-ring flex size-12 items-center justify-center rounded-xl transition-all duration-300 ease-out outline-none hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:ring-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       >
-        {/* `group/tech` is named so the tile ignores BentoCard's card-level `group` hover. */}
         <Icon
           aria-hidden
           style={color ? { color } : undefined}

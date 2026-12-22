@@ -1,180 +1,208 @@
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Maven+Pro:wght@400..900&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@plugin "@tailwindcss/typography";
+@plugin '@tailwindcss/typography';
 
-/*
-  ---break---
-*/
 @custom-variant dark (&:is(.dark *));
 
-@theme {
-  --font-*: initial;
-  --font-sans: 'Open Sans';
-  --font-header: 'Maven Pro';
-}
+/* Thai stacks vowels and tone marks, so big Thai titles need looser lines. */
+@custom-variant lang-th (&:lang(th));
 
 /*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
+  Colours come from Kala's sprite (see mascot.utils.ts): his green, his lime
+  belly and the brown of the coconut shell he climbed out of. Light mode is a
+  day at the pond, dark mode is the same pond at night.
 */
+:root {
+  --background: #fafdf4;
+  --foreground: #14261a;
+  --card: #fafdf4;
+  --card-foreground: #14261a;
+  --popover: #fafdf4;
+  --popover-foreground: #14261a;
+  --primary: #14261a;
+  --primary-foreground: #fafdf4;
+  --secondary: #e9f3d8;
+  --secondary-foreground: #14261a;
+  --muted: #eef5e2;
+  --muted-foreground: #4b5f50;
+  --accent: #e3f1cc;
+  --accent-foreground: #14261a;
+  --destructive: #b3261e;
+  --border: #c9d6bf;
+  --input: #c9d6bf;
+  --ring: #17692a;
+
+  /* The band across the top of every page, and the ground it stands on. */
+  --band: #b9e173;
+  --band-foreground: #14261a;
+  --ground: #634632;
+  --link: #17692a;
+  --footer: #14261a;
+  --footer-foreground: #e6f2dc;
+  --footer-link: #cdeb9a;
+
+  --color-backdrop: rgb(20 38 26 / 0.6);
+  --navbar-height: 4rem;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0f1a13;
+  --foreground: #e6f2dc;
+  --card: #0f1a13;
+  --card-foreground: #e6f2dc;
+  --popover: #17271c;
+  --popover-foreground: #e6f2dc;
+  --primary: #b9e173;
+  --primary-foreground: #14261a;
+  --secondary: #203527;
+  --secondary-foreground: #e6f2dc;
+  --muted: #18281d;
+  --muted-foreground: #a3b8a5;
+  --accent: #263f2e;
+  --accent-foreground: #e6f2dc;
+  --destructive: #f28b82;
+  --border: #2c4032;
+  --input: #3a5341;
+  --ring: #b9e173;
+
+  --band: #1e4029;
+  --band-foreground: #e6f2dc;
+  --ground: #7d5a41;
+  --link: #b9e173;
+  --footer: #09110c;
+
+  --color-backdrop: rgb(0 0 0 / 0.65);
+  color-scheme: dark;
+}
+
+@theme inline {
+  /* Both families cover Latin and Thai, so mixed titles stay in one voice. */
+  --font-sans: var(--font-plex), var(--font-plex-thai), sans-serif;
+  --font-header: var(--font-bai), sans-serif;
+  --font-mono:
+    ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-band: var(--band);
+  --color-band-foreground: var(--band-foreground);
+  --color-ground: var(--ground);
+  --color-link: var(--link);
+  --color-footer: var(--footer);
+  --color-footer-foreground: var(--footer-foreground);
+  --color-footer-link: var(--footer-link);
+
+  /* Pixel art has square corners, and so does everything around it. */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+}
+
 @layer base {
   *,
   ::after,
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
-  }
-
-  html,
-  body {
-    @apply h-full;
-  }
-
-  body {
-    font-family: 'Open Sans', 'Maven Pro';
-  }
-}
-
-@layer base {
-  /* GLOBAL STYLES */
-  :root {
-    --color-backdrop: hsl(220deg 5% 40% / 0.8);
-    --selection-color: oklch(0.98 0 0); /* Light text for contrast */
-    --selection-background-color: oklch(0.55 0.2 260); /* Professional purple */
-
-    /* App variables */
-    --navbar-height: 3.5rem;
-  }
-
-  ::selection {
-    color: var(--selection-color);
-    background-color: var(--selection-background-color);
-    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
-  }
-
-  * {
     @apply border-border outline-ring/50;
   }
 
   body {
-    font-family: 'Open Sans', 'Maven Pro';
+    @apply bg-background text-foreground flex min-h-dvh flex-col font-sans text-[17px] leading-relaxed antialiased;
+  }
+
+  ::selection {
+    color: #14261a;
+    background-color: #b9e173;
   }
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+/*
+  Article body. Colours are mapped here so both themes share one set. These
+  rules sit outside any layer because the typography plugin emits `.prose` as a
+  utility, which would beat anything in the components layer.
+*/
+.prose {
+  --tw-prose-body: var(--foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-lead: var(--foreground);
+  --tw-prose-links: var(--link);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-counters: var(--muted-foreground);
+  --tw-prose-bullets: var(--ground);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--band-foreground);
+  --tw-prose-captions: var(--muted-foreground);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-pre-code: var(--foreground);
+  --tw-prose-pre-bg: var(--muted);
+  --tw-prose-th-borders: var(--foreground);
+  --tw-prose-td-borders: var(--border);
+  max-width: none;
+  font-size: 1.1875rem;
+  line-height: 1.7;
 }
 
-:root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+.prose :where(h1, h2, h3, h4) {
+  font-family: var(--font-bai), sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  scroll-margin-top: 6rem;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+.prose :where(a) {
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+.prose :where(blockquote) {
+  border: 0;
+  padding: 1.5rem 1.75rem;
+  background-color: var(--band);
+  font-family: var(--font-bai), sans-serif;
+  font-size: 1.5rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.prose :where(blockquote p) {
+  margin-block: 0.5rem;
+}
+
+.prose :where(blockquote p)::before,
+.prose :where(blockquote p)::after {
+  content: none;
+}
+
+.prose :where(pre, img) {
+  border-radius: 0;
+}
+
+.prose :where(table) {
+  display: block;
+  overflow-x: auto;
 }
 
 /*
@@ -182,51 +210,43 @@
   Themes are emitted as CSS variables per token so we can switch between the
   light and dark Shiki themes based on next-themes' `.dark` class.
 */
-@layer components {
-  .prose [data-rehype-pretty-code-figure] pre {
-    overflow-x: auto;
-    border-radius: 0.5rem;
-    padding-block: 1rem;
-    background-color: #f6f8fa;
-  }
+.prose [data-rehype-pretty-code-figure] pre {
+  overflow-x: auto;
+  padding-block: 1rem;
+  background-color: var(--muted);
+}
 
-  .dark .prose [data-rehype-pretty-code-figure] pre {
-    background-color: #0d1117;
-  }
+.prose [data-rehype-pretty-code-figure] code {
+  display: grid;
+  background-color: transparent;
+  padding: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
 
-  .prose [data-rehype-pretty-code-figure] code {
-    display: grid;
-    background-color: transparent;
-    padding: 0;
-    font-size: 0.875rem;
-    line-height: 1.6;
-  }
+.prose [data-rehype-pretty-code-figure] code [data-line] {
+  padding-inline: 1rem;
+}
 
-  .prose [data-rehype-pretty-code-figure] code [data-line] {
-    padding-inline: 1rem;
-  }
+/* Token colours: default to the light theme, swap under `.dark`. */
+.prose code[data-theme] span,
+.prose code[data-theme] {
+  color: var(--shiki-light);
+}
 
-  /* Token colours: default to the light theme, swap under `.dark`. */
-  .prose code[data-theme] span,
-  .prose code[data-theme] {
-    color: var(--shiki-light);
-  }
+.dark .prose code[data-theme] span,
+.dark .prose code[data-theme] {
+  color: var(--shiki-dark);
+}
 
-  .dark .prose code[data-theme] span,
-  .dark .prose code[data-theme] {
-    color: var(--shiki-dark);
-  }
+/* Inline code: drop the default typography backticks. */
+.prose :not(pre) > code[data-theme] {
+  padding: 0.15rem 0.35rem;
+  background-color: var(--muted);
+  font-weight: 500;
+}
 
-  /* Inline code: drop the default typography backticks. */
-  .prose :not(pre) > code[data-theme] {
-    border-radius: 0.25rem;
-    padding: 0.15rem 0.35rem;
-    background-color: var(--muted);
-    font-weight: 500;
-  }
-
-  .prose :not(pre) > code::before,
-  .prose :not(pre) > code::after {
-    content: none;
-  }
+.prose :not(pre) > code::before,
+.prose :not(pre) > code::after {
+  content: none;
 }

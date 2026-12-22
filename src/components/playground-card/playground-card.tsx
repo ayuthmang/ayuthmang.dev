@@ -30,7 +30,7 @@ function SpinToy() {
         type="button"
         aria-label="Spin the atom"
         onClick={() => setDegrees((d) => d + 360)}
-        className="cursor-pointer text-4xl transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1.2)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
+        className="focus-visible:outline-ring cursor-pointer text-4xl transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1.2)] focus-visible:outline-2 focus-visible:outline-offset-4"
         style={{ transform: `rotate(${degrees}deg)` }}
       >
         ⚛️
@@ -75,7 +75,7 @@ function BoopCounter() {
           type="button"
           aria-label="Boop!"
           onClick={boop}
-          className="cursor-pointer text-4xl transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500 active:scale-75"
+          className="focus-visible:outline-ring cursor-pointer text-4xl transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-4 active:scale-75"
         >
           🐽
         </button>
@@ -100,7 +100,7 @@ function ToyTile({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-xl bg-gray-100 p-4 dark:bg-gray-800">
+    <div className="bg-muted flex flex-col items-center justify-center gap-2 rounded-xl p-6">
       {children}
       <span className="text-base tabular-nums">{label}</span>
     </div>

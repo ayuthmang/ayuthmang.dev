@@ -12,6 +12,8 @@ export const MASCOT_PALETTE = {
   N: '#634632', // coconut shell
   H: '#9e7853', // coconut shell highlight
   T: '#6cc4f5', // tear
+  C: '#fff6e0', // coconut flesh
+  D: '#3f2b1d', // inside of the empty shell
 } as const
 
 export type MascotColorKey = keyof typeof MASCOT_PALETTE
@@ -93,6 +95,20 @@ export const MASCOT_POSES = {
     'GGGGGGGGGGGGGGGG',
     'GGG.GGG..GGG.GGG',
   ],
+  // The shell on its own, turned over and empty: Kala has moved out.
+  emptyShell: [
+    '...NNNNNNNNNN...',
+    '.NCCCCCCCCCCCCN.',
+    'NCCDDDDDDDDDDCCN',
+    'NCCCDDDDDDDDCCCN',
+    'NNCCCCCCCCCCCCNN',
+    'NHNNCCCCCCCCNNNN',
+    'NHHNNNNNNNNNNNNN',
+    'NHNNHNNNNNHNNNNN',
+    '.NHNNNNNNNNNNNN.',
+    '..NNNNHNNNNNNN..',
+    '....NNNNNNNN....',
+  ],
 } as const satisfies Record<string, readonly string[]>
 
 export type MascotPose = keyof typeof MASCOT_POSES
@@ -145,6 +161,9 @@ export const MASCOT_PUPIL_SIZE = 2
 export type GazeOffset = { x: -1 | 0 | 1; y: -1 | 0 }
 
 export const GAZE_REST: GazeOffset = { x: 0, y: 0 }
+
+/** Looking up and to the left, at the headline beside him. */
+export const GAZE_HEADLINE: GazeOffset = { x: -1, y: -1 }
 
 /**
  * How far to shift the pupils, in sprite pixels, to look along the vector

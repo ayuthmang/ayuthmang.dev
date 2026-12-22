@@ -8,12 +8,14 @@ const EYE_LINE = 0.19
 
 /**
  * Tracks the pointer and returns how far the mascot's pupils should shift to
- * look at it. `ref` is the element the mascot is drawn in.
+ * look at it. `ref` is the element the mascot is drawn in, and `rest` is where
+ * he looks until the pointer first moves.
  */
 export function usePointerGaze(
   ref: React.RefObject<Element | null>,
+  rest: GazeOffset = GAZE_REST,
 ): GazeOffset {
-  const [gaze, setGaze] = React.useState<GazeOffset>(GAZE_REST)
+  const [gaze, setGaze] = React.useState<GazeOffset>(rest)
 
   React.useEffect(() => {
     let frame = 0

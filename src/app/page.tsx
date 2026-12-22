@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Suspense, type ReactNode } from 'react'
-import { ArrowRightIcon } from '@radix-ui/react-icons'
-import ArticleGrid from '@/components/article-grid'
-import ArticleGridSkeleton from '@/components/article-grid-skeleton'
-import { ROUTES } from '@/constants'
+import Mascot, { GAZE_HEADLINE, MascotBuddy } from '@/components/mascot'
+import MaxWidthWrapper from '@/components/max-width-wrapper'
+import PageBand, { BandTitle } from '@/components/page-band'
+import PostList from '@/components/post-list'
+import { getPostList } from '@/lib/post-list'
 
 const siteDescription =
   'Senior software engineer at Ascend Nano writing about web development, TypeScript, and the things I build.'
@@ -22,47 +22,75 @@ export const metadata: Metadata = {
   },
 }
 
-function ArrowLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <Link
-      href={href}
-      className="group text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors"
-    >
-      {children}
-      <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
-    </Link>
-  )
-}
+async function HomePage() {
+  const [latest, ...rest] = await getPostList()
 
-function HomePage() {
   return (
-    <div className="my-8">
-      <section aria-labelledby="intro-heading" className="mb-10 md:mb-12">
-        <h1
-          id="intro-heading"
-          className="font-header text-3xl font-bold tracking-tight md:text-4xl"
-        >
-          Hi, I&apos;m Ayuth.
-        </h1>
-        <p className="text-muted-foreground mt-3 max-w-2xl text-lg text-balance">
-          Senior software engineer at Ascend Nano, building APIs and web
-          platforms with Kotlin, Spring Boot, React, and TypeScript. I write
-          about web development and whatever I&apos;m learning along the way.
-        </p>
-        <div className="mt-5">
-          <ArrowLink href={ROUTES.ABOUT}>More about me</ArrowLink>
+    <>
+      <PageBand className="flex flex-wrap items-end justify-between gap-x-10 gap-y-8 pb-0 md:pb-0">
+        <div className="max-w-[620px] min-w-0 flex-[1_1_440px] md:pb-16">
+          <BandTitle className="text-[clamp(2.6rem,6.4vw,5rem)] leading-[1.02]">
+            Notes from outside the shell
+          </BandTitle>
+          <p className="mt-6 max-w-[34em] text-xl leading-[1.55]">
+            I&apos;m Ayuth, a senior software engineer at Ascend Nano, building
+            APIs and web platforms with Kotlin, Spring Boot, React, and
+            TypeScript. I write in Thai and English about web development and
+            whatever I&apos;m learning along the way.
+          </p>
         </div>
-      </section>
+        <div className="grid w-full max-w-[412px] grid-cols-[224fr_160fr] items-end gap-7 max-md:max-w-[300px]">
+          <MascotBuddy
+            size={224}
+            rest={GAZE_HEADLINE}
+            spriteClassName="h-auto w-full"
+          />
+          <Mascot
+            pose="emptyShell"
+            size={160}
+            label="Kala's empty coconut shell"
+            className="h-auto w-full"
+          />
+        </div>
+      </PageBand>
 
-      <div className="mb-4 flex items-baseline justify-between">
-        <h2 className="text-xl font-semibold">Latest writing</h2>
-        <ArrowLink href={ROUTES.BLOG}>All posts</ArrowLink>
-      </div>
+      <MaxWidthWrapper className="py-14 md:py-[72px]">
+        {latest ? (
+          <article className="mb-14 grid items-end gap-x-14 gap-y-5 md:grid-cols-2">
+            <h2
+              lang={latest.lang}
+              className="font-header lang-th:leading-[1.35] lang-th:tracking-normal text-[clamp(2.1rem,5vw,3.75rem)] leading-[1.08] font-bold tracking-tight text-balance"
+            >
+              <Link
+                href={`/blog/${latest.slug}`}
+                className="hover:text-link focus-visible:outline-ring focus-visible:outline-3 focus-visible:outline-offset-4"
+              >
+                {latest.title}
+              </Link>
+            </h2>
+            <div>
+              {latest.description ? (
+                <p lang={latest.lang} className="text-[19px]">
+                  {latest.description}
+                </p>
+              ) : null}
+              <p className="text-muted-foreground mt-3">
+                Newest,{' '}
+                <time dateTime={latest.isoDate}>{latest.displayDate}</time>
+                {latest.readingTime ? `. ${latest.readingTime} min read` : null}
+                .
+              </p>
+            </div>
+          </article>
+        ) : (
+          <p>No posts yet. Check back soon.</p>
+        )}
 
-      <Suspense fallback={<ArticleGridSkeleton rows={3} columns={3} />}>
-        <ArticleGrid />
-      </Suspense>
-    </div>
+        {rest.length > 0 ? (
+          <PostList heading="Everything else" posts={rest} />
+        ) : null}
+      </MaxWidthWrapper>
+    </>
   )
 }
 
