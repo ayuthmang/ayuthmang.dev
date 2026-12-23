@@ -1,5 +1,7 @@
+import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test } from 'vitest'
 import { getAllPosts, getPostBySlug, getPostSlugs } from '../posts'
 
 const FIXTURES_DIR = path.join(__dirname, 'fixtures')
@@ -89,3 +91,60 @@ describe('getPostBySlug', () => {
     expect(getPostBySlug('draft-post', opts(false))).toBeNull()
   })
 })
+
+describe('post language', () => {
+  const tempDirs: string[] = []
+
+  function writePosts(files: Record<string, string>) {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'posts-lang-'))
+    tempDirs.push(directory)
+    for (const [name, contents] of Object.entries(files)) {
+      fs.writeFileSync(path.join(directory, name), contents)
+    }
+    return { directory, includeDrafts: true }
+  }
+
+  afterEach(() => {
+    for (const directory of tempDirs.splice(0)) {
+      fs.rmSync(directory, { recursive: true, force: true })
+    }
+  })
+
+  test('is English for the English fixtures', () => {
+    for (const post of getAllPosts(opts(true))) {
+      expect(post.lang).toBe('en')
+    }
+  })
+
+  test('is detected from the body when the frontmatter does not say', () => {
+    const options = writePosts({
+      'thai.mdx':
+        '---\ntitle: บันทึกการใช้งาน Git\ndate: 2026-02-01\n---\n\nบล็อกนี้จะรวบรวมแหล่งข้อมูลที่เกี่ยวกับการใช้งาน Git สำหรับมือใหม่และมือเก๋าครับ\n',
+      'english.mdx':
+        '---\ntitle: Notes on Git\ndate: 2026-01-01\n---\n\nKala (กะลา) is the frog you see around this site.\n',
+    })
+
+    expect(getPostBySlug('thai', options)?.lang).toBe('th')
+    expect(getPostBySlug('english', options)?.lang).toBe('en')
+  })
+
+  test('ignores code when detecting, so a Thai post with a long sample stays Thai', () => {
+    const fence = '`'.repeat(3)
+    const code = 'const value = compute(argument)\n'.repeat(16)
+    const options = writePosts({
+      'thai-with-code.mdx': `---\ntitle: บันทึก\ndate: 2026-02-01\n---\n\nติดตั้งแล้วใช้งานได้เลยครับ บันทึกการใช้งานเบื้องต้น ด้วยคำสั่ง \`pnpm install --frozen-lockfile\` ครับ\n\n${fence}ts\n${code}${fence}\n\n~~~bash\n${code}~~~\n`,
+    })
+
+    expect(getPostBySlug('thai-with-code', options)?.lang).toBe('th')
+  })
+
+  test('can be set in the frontmatter', () => {
+    const options = writePosts({
+      'forced.mdx':
+        '---\ntitle: Mostly Thai\ndate: 2026-02-01\nlang: en\n---\n\nบล็อกนี้จะรวบรวมแหล่งข้อมูลที่เกี่ยวกับการใช้งานสำหรับมือใหม่\n',
+    })
+
+    expect(getPostBySlug('forced', options)?.lang).toBe('en')
+  })
+})
+

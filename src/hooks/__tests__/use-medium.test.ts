@@ -1,11 +1,15 @@
-import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import {
+  clearMediumFeedCache,
   extractImg,
+  findMediumItemBySlug,
   slugFromLink,
   getLatestMediumPosts,
+  getMediumItemsSafe,
   getMediumPostBySlug,
+  getMediumPostBySlugSafe,
 } from '../use-medium'
 import type { RssToJsonMediumResponse } from '../use-medium.types'
 
@@ -259,3 +263,225 @@ describe('getMediumPostBySlug', () => {
     expect(result).toBeNull()
   })
 })
+
+// ---------------------------------------------------------------------------
+// Failure handling and the shared feed load
+// ---------------------------------------------------------------------------
+
+const RSS2JSON_URL = 'https://api.rss2json.com/v1/api.json'
+const TRACKING_PIXEL =
+  '<img src="https://medium.com/_/stat?event=post.clientViewed&amp;referrerSource=full_rss&amp;postId=337b6ff5f540" width="1" height="1" alt="">'
+
+/** Serves the fixture and counts how many times the feed was requested. */
+function countFeedRequests() {
+  const counter = { requests: 0 }
+  server.use(
+    http.get(RSS2JSON_URL, () => {
+      counter.requests += 1
+      return HttpResponse.json(MEDIUM_RESPONSE_FIXTURE)
+    }),
+  )
+  return counter
+}
+
+function failFeedRequests(response: () => Response) {
+  const counter = { requests: 0 }
+  server.use(
+    http.get(RSS2JSON_URL, () => {
+      counter.requests += 1
+      return response()
+    }),
+  )
+  return counter
+}
+
+describe('getLatestMediumPosts failure handling', () => {
+  test('rejects when the API answers 200 with a non-ok status', async () => {
+    failFeedRequests(() =>
+      HttpResponse.json({ status: 'error', message: 'Too many requests' }),
+    )
+
+    await expect(getLatestMediumPosts(MEDIUM_USERNAME)).rejects.toThrow(
+      'Medium feed responded with status "error"',
+    )
+  })
+
+  test('rejects when the API is rate limited', async () => {
+    failFeedRequests(() => HttpResponse.json({ status: 'error' }, { status: 429 }))
+
+    await expect(getLatestMediumPosts(MEDIUM_USERNAME)).rejects.toThrow()
+  })
+
+  test('never uses the tracking pixel as a thumbnail', async () => {
+    server.use(
+      http.get(RSS2JSON_URL, () =>
+        HttpResponse.json({
+          ...MEDIUM_RESPONSE_FIXTURE,
+          items: [
+            {
+              ...MEDIUM_RESPONSE_FIXTURE.items[0],
+              content: `<p>No pictures in this one.</p>${TRACKING_PIXEL}`,
+            },
+          ],
+        } satisfies RssToJsonMediumResponse),
+      ),
+    )
+
+    const result = await getLatestMediumPosts(MEDIUM_USERNAME)
+
+    expect(result.items[0].thumbnail).toBe('')
+  })
+})
+
+describe('getMediumItemsSafe and getMediumPostBySlugSafe', () => {
+  afterEach(() => {
+    clearMediumFeedCache()
+    vi.restoreAllMocks()
+  })
+
+  test('fetch the feed once however many pages ask for it', async () => {
+    const counter = countFeedRequests()
+
+    const [first, second] = await Promise.all([
+      getMediumItemsSafe(MEDIUM_USERNAME),
+      getMediumItemsSafe(MEDIUM_USERNAME),
+    ])
+    const post = await getMediumPostBySlugSafe(MEDIUM_USERNAME, '337b6ff5f540')
+    const again = await getMediumItemsSafe(MEDIUM_USERNAME)
+
+    expect(counter.requests).toBe(1)
+    expect(first).toHaveLength(2)
+    expect(second).toBe(first)
+    expect(again).toBe(first)
+    expect(post?.guid).toBe(MEDIUM_RESPONSE_FIXTURE.items[0].guid)
+  })
+
+  test('fetch again after the cache is cleared', async () => {
+    const counter = countFeedRequests()
+
+    await getMediumItemsSafe(MEDIUM_USERNAME)
+    clearMediumFeedCache()
+    await getMediumItemsSafe(MEDIUM_USERNAME)
+
+    expect(counter.requests).toBe(2)
+  })
+
+  test('return nothing, without throwing, when the feed is down', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    failFeedRequests(() => HttpResponse.json({ status: 'error' }, { status: 429 }))
+
+    expect(await getMediumItemsSafe(MEDIUM_USERNAME)).toEqual([])
+    expect(await getMediumPostBySlugSafe(MEDIUM_USERNAME, '337b6ff5f540')).toBeNull()
+    expect(warn).toHaveBeenCalled()
+  })
+
+  test('return nothing when the API answers 200 with an error status', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    failFeedRequests(() => HttpResponse.json({ status: 'error', items: [] }))
+
+    expect(await getMediumItemsSafe(MEDIUM_USERNAME)).toEqual([])
+  })
+
+  test('do not hammer a failing API: one outage is one request', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const counter = failFeedRequests(() =>
+      HttpResponse.json({ status: 'error' }, { status: 503 }),
+    )
+
+    await getMediumItemsSafe(MEDIUM_USERNAME)
+    await getMediumItemsSafe(MEDIUM_USERNAME)
+    await getMediumPostBySlugSafe(MEDIUM_USERNAME, '337b6ff5f540')
+
+    expect(counter.requests).toBe(1)
+  })
+
+  test('recover once the failure has been forgotten', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    failFeedRequests(() => HttpResponse.json({ status: 'error' }, { status: 503 }))
+    expect(await getMediumItemsSafe(MEDIUM_USERNAME)).toEqual([])
+
+    clearMediumFeedCache()
+    countFeedRequests()
+
+    expect(await getMediumItemsSafe(MEDIUM_USERNAME)).toHaveLength(2)
+  })
+
+  test('reuse the feed for five minutes, then fetch it again', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      const start = new Date('2026-01-01T00:00:00Z').getTime()
+      vi.setSystemTime(start)
+      const counter = countFeedRequests()
+
+      await getMediumItemsSafe(MEDIUM_USERNAME)
+      vi.setSystemTime(start + 5 * 60 * 1000 - 1000)
+      await getMediumItemsSafe(MEDIUM_USERNAME)
+      expect(counter.requests).toBe(1)
+
+      vi.setSystemTime(start + 5 * 60 * 1000 + 1000)
+      await getMediumItemsSafe(MEDIUM_USERNAME)
+      expect(counter.requests).toBe(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test('remember a failure for thirty seconds, not five minutes', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const start = new Date('2026-01-01T00:00:00Z').getTime()
+      vi.setSystemTime(start)
+      const failures = failFeedRequests(() =>
+        HttpResponse.json({ status: 'error' }, { status: 503 }),
+      )
+
+      expect(await getMediumItemsSafe(MEDIUM_USERNAME)).toEqual([])
+      vi.setSystemTime(start + 29 * 1000)
+      expect(await getMediumItemsSafe(MEDIUM_USERNAME)).toEqual([])
+      expect(failures.requests).toBe(1)
+
+      // The API is back. The failure is forgotten after 30 s, so the next
+      // caller gets the posts without waiting out the five-minute cache.
+      const recovered = countFeedRequests()
+      vi.setSystemTime(start + 31 * 1000)
+      expect(await getMediumItemsSafe(MEDIUM_USERNAME)).toHaveLength(2)
+      expect(recovered.requests).toBe(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test('getMediumPostBySlugSafe returns null for a slug that is not in the feed', async () => {
+    countFeedRequests()
+
+    expect(await getMediumPostBySlugSafe(MEDIUM_USERNAME, 'nope')).toBeNull()
+  })
+})
+
+describe('findMediumItemBySlug', () => {
+  const items = MEDIUM_RESPONSE_FIXTURE.items
+
+  test('matches the short post id', () => {
+    expect(findMediumItemBySlug(items, 'b5560900f8ce')?.guid).toBe(items[1].guid)
+  })
+
+  test('matches the legacy long slug, encoded or not', () => {
+    const longSlug = 'ติดตั้ง-gitkraken-cli-b5560900f8ce'
+
+    expect(findMediumItemBySlug(items, longSlug)?.guid).toBe(items[1].guid)
+    expect(findMediumItemBySlug(items, encodeURIComponent(longSlug))?.guid).toBe(
+      items[1].guid,
+    )
+  })
+
+  test('returns null instead of throwing on malformed percent-encoding', () => {
+    expect(findMediumItemBySlug(items, '%E0%A4%A')).toBeNull()
+  })
+
+  test('returns null for an unknown slug or an empty feed', () => {
+    expect(findMediumItemBySlug(items, 'nope')).toBeNull()
+    expect(findMediumItemBySlug([], 'b5560900f8ce')).toBeNull()
+  })
+})
+

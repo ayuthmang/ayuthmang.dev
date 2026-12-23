@@ -5,11 +5,16 @@
  * tested; callers gather the items and hand them over.
  */
 
+import { byNewestFirst, parsePostDate } from './dates'
+
 export type FeedItem = {
   title: string
   url: string
   description?: string
-  /** Anything `new Date()` understands, e.g. "2026-07-25" or an RFC 822 string. */
+  /**
+   * Anything `new Date()` understands, e.g. "2026-07-25" or an RFC 822 string.
+   * A date and time without a zone ("2026-06-16 21:13:29") is read as UTC.
+   */
   date: string
   tags?: string[]
 }
@@ -41,7 +46,7 @@ export function stripHtml(value: string): string {
 
 /** Formats a date as RFC 822, the format RSS `pubDate` expects. */
 function toRfc822(value: string): string {
-  return new Date(value).toUTCString()
+  return (parsePostDate(value) ?? new Date(value)).toUTCString()
 }
 
 function renderItem(item: FeedItem): string {
@@ -74,9 +79,7 @@ function renderItem(item: FeedItem): string {
 export function buildRssFeed(options: FeedOptions): string {
   const { title, description, siteUrl, feedUrl, language = 'en-us' } = options
 
-  const items = [...options.items].sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-  )
+  const items = [...options.items].sort(byNewestFirst)
 
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',

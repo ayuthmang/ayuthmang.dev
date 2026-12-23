@@ -1,51 +1,40 @@
 import type { MetadataRoute } from 'next'
-import { getMediumItemsSafe, slugFromLink } from '@/hooks/use-medium'
-import { getAllPosts } from '@/lib/posts'
-
-const siteUrl = 'https://ayuthmang-dev.vercel.app'
-const MEDIUM_USERNAME = '@ayuthmang'
+import { SITE_URL, absoluteUrl, postUrl } from '@/constants'
+import { getBlogPosts } from '@/lib/blog'
+import { parsePostDate } from '@/lib/dates'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const localPosts = getAllPosts()
-  const localSlugs = new Set(localPosts.map((post) => post.slug))
+  const posts = await getBlogPosts()
 
-  const localEntries: MetadataRoute.Sitemap = localPosts.map((post) => ({
-    url: `${siteUrl}/blog/${post.slug}`,
-    lastModified: new Date(post.date),
-    changeFrequency: 'monthly',
-    priority: 0.7,
+  const postEntries: MetadataRoute.Sitemap = posts.map((post) => ({
+    url: postUrl(post.slug),
+    lastModified: parsePostDate(post.date) ?? undefined,
+    changeFrequency: post.source === 'Local' ? 'monthly' : 'yearly',
+    priority: post.source === 'Local' ? 0.7 : 0.6,
   }))
 
-  const items = await getMediumItemsSafe(MEDIUM_USERNAME)
-  const mediumEntries: MetadataRoute.Sitemap = items
-    .filter((post) => !localSlugs.has(slugFromLink(post.link)))
-    .map((post) => ({
-      url: `${siteUrl}/blog/${slugFromLink(post.link)}`,
-      lastModified: new Date(post.pubDate),
-      changeFrequency: 'yearly',
-      priority: 0.6,
-    }))
+  // The home page and the blog list change when a post is published, not on
+  // every build, so they carry the newest post's date.
+  const newestPost = posts[0] ? (parsePostDate(posts[0].date) ?? undefined) : undefined
 
   return [
     {
-      url: siteUrl,
-      lastModified: new Date(),
+      url: SITE_URL,
+      lastModified: newestPost,
       changeFrequency: 'daily',
       priority: 1,
     },
     {
-      url: `${siteUrl}/blog`,
-      lastModified: new Date(),
+      url: absoluteUrl('/blog'),
+      lastModified: newestPost,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
-      url: `${siteUrl}/about`,
-      lastModified: new Date(),
+      url: absoluteUrl('/about'),
       changeFrequency: 'monthly',
       priority: 0.8,
     },
-    ...localEntries,
-    ...mediumEntries,
+    ...postEntries,
   ]
 }

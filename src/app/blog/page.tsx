@@ -1,72 +1,28 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Badge } from '@/components/ui/badge'
-import { getMediumItemsSafe, slugFromLink } from '@/hooks/use-medium'
-import { getAllPosts } from '@/lib/posts'
+import { OPEN_GRAPH_BASE, absoluteUrl } from '@/constants'
+import { getBlogPosts, langAttribute } from '@/lib/blog'
+import { formatPostDate, toMachineDate } from '@/lib/dates'
 
-const MEDIUM_USERNAME = '@ayuthmang'
-const siteUrl = 'https://ayuthmang-dev.vercel.app'
+const description =
+  'Writing about web development, TypeScript, and building things — locally authored posts and articles from Medium.'
 
 export const metadata: Metadata = {
   title: 'Blog',
-  description:
-    'Writing about web development, TypeScript, and building things — locally authored posts and articles from Medium.',
-  alternates: { canonical: `${siteUrl}/blog` },
-}
-
-type BlogListItem = {
-  slug: string
-  title: string
-  description?: string
-  date: string
-  tags: string[]
-  source: 'Local' | 'Medium'
-  readingTime?: number
-}
-
-function stripHtml(value: string): string {
-  return value.replace(/<[^>]*>/g, '').trim()
-}
-
-async function getBlogList(): Promise<BlogListItem[]> {
-  const localPosts: BlogListItem[] = getAllPosts().map((post) => ({
-    slug: post.slug,
-    title: post.title,
-    description: post.description,
-    date: post.date,
-    tags: post.tags,
-    source: 'Local',
-    readingTime: post.readingTime,
-  }))
-
-  const mediumItems = await getMediumItemsSafe(MEDIUM_USERNAME)
-  const localSlugs = new Set(localPosts.map((post) => post.slug))
-  const mediumPosts: BlogListItem[] = mediumItems
-    .map((item) => ({
-      slug: slugFromLink(item.link),
-      title: item.title,
-      description: stripHtml(item.description).slice(0, 160),
-      date: item.pubDate,
-      tags: item.categories,
-      source: 'Medium' as const,
-    }))
-    .filter((post) => !localSlugs.has(post.slug))
-
-  return [...localPosts, ...mediumPosts].sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-  )
-}
-
-function formatDate(value: string): string {
-  return new Date(value).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
+  description,
+  openGraph: {
+    ...OPEN_GRAPH_BASE,
+    type: 'website',
+    title: 'Blog | Ayuth Mangmesap',
+    description,
+    url: absoluteUrl('/blog'),
+  },
+  alternates: { canonical: absoluteUrl('/blog') },
 }
 
 export default async function BlogIndexPage() {
-  const posts = await getBlogList()
+  const posts = await getBlogPosts()
 
   return (
     <div className="mx-auto max-w-3xl py-10">
@@ -86,16 +42,21 @@ export default async function BlogIndexPage() {
             <li key={`${post.source}-${post.slug}`} className="py-6 first:pt-0">
               <article className="flex flex-col gap-2">
                 <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                  <time dateTime={post.date}>{formatDate(post.date)}</time>
+                  <time dateTime={toMachineDate(post.date)}>
+                    {formatPostDate(post.date)}
+                  </time>
                   <Badge variant="outline">{post.source}</Badge>
                   {post.readingTime !== undefined ? (
                     <>
-                      <span>·</span>
+                      <span aria-hidden>·</span>
                       <span>{post.readingTime} min read</span>
                     </>
                   ) : null}
                 </div>
-                <h2 className="text-xl font-semibold">
+                <h2
+                  lang={langAttribute(post.lang)}
+                  className="text-xl font-semibold"
+                >
                   <Link
                     href={`/blog/${post.slug}`}
                     className="transition-colors hover:text-primary"
@@ -104,7 +65,12 @@ export default async function BlogIndexPage() {
                   </Link>
                 </h2>
                 {post.description ? (
-                  <p className="text-muted-foreground">{post.description}</p>
+                  <p
+                    lang={langAttribute(post.lang)}
+                    className="text-muted-foreground"
+                  >
+                    {post.description}
+                  </p>
                 ) : null}
                 {post.tags.length > 0 ? (
                   <div className="mt-1 flex flex-wrap gap-2">

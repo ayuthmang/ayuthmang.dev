@@ -23,7 +23,7 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
         label="Kala the frog with a tear in his eye"
         className="mb-3"
       />
-      <p className="text-xl">Something went wrong</p>
+      <h1 className="text-xl">Something went wrong</h1>
       <div className="flex items-center gap-3">
         <Button onClick={reset}>Try again</Button>
         <Button asChild variant="outline">

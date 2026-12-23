@@ -39,7 +39,7 @@ export function BentoCard({
       {...rest}
     >
       {title ? (
-        <h3 className="font-header mb-4 text-xl font-bold">{title}</h3>
+        <h2 className="font-header mb-4 text-xl font-bold">{title}</h2>
       ) : null}
       {children}
     </section>
