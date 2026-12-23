@@ -38,7 +38,7 @@ export function Header() {
           >
             <UnstyledButton>
               <VisuallyHidden>Open menu</VisuallyHidden>
-              <HamburgerMenuIcon width={24} height={24} />
+              <HamburgerMenuIcon aria-hidden width={24} height={24} />
             </UnstyledButton>
           </MobileMenu>
         </MobileNav>
@@ -96,6 +96,7 @@ function NavLink({
         'cursor-pointer font-semibold opacity-75 transition-opacity duration-200 ease-in-out hover:opacity-100',
         { 'opacity-100': isActive },
       )}
+      aria-current={isActive ? 'page' : undefined}
       href={href}
       {...props}
     >
@@ -147,6 +148,7 @@ export function MediumIcon(props: React.ComponentProps<'svg'>) {
       height={800}
       preserveAspectRatio="xMidYMid"
       viewBox="0 -55 256 256"
+      aria-hidden
       {...props}
     >
       <path d="M72.2 0c39.877 0 72.2 32.549 72.2 72.696 0 40.148-32.326 72.694-72.2 72.694-39.872 0-72.2-32.546-72.2-72.694C0 32.55 32.325 0 72.2 0Zm115.3 4.258c19.938 0 36.101 30.638 36.101 68.438h.003c0 37.791-16.163 68.438-36.1 68.438-19.939 0-36.101-30.647-36.101-68.438 0-37.79 16.16-68.438 36.098-68.438Zm55.803 7.129c7.011 0 12.697 27.449 12.697 61.31 0 33.85-5.684 61.31-12.697 61.31-7.013 0-12.694-27.452-12.694-61.31 0-33.859 5.684-61.31 12.694-61.31Z" />
@@ -156,8 +158,12 @@ export function MediumIcon(props: React.ComponentProps<'svg'>) {
 
 export function GitHubIcon(props: React.ComponentProps<'svg'>) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 73 73" {...props}>
-      <title>{'team-collaboration/version-control/github'}</title>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 73 73"
+      aria-hidden
+      {...props}
+    >
       <g fill="none" fillRule="nonzero" transform="translate(2 2)">
         <rect
           width={71}
@@ -180,7 +186,12 @@ export function GitHubIcon(props: React.ComponentProps<'svg'>) {
 
 export function DevIcon(props: React.ComponentProps<'svg'>) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" {...props}>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 448 512"
+      aria-hidden
+      {...props}
+    >
       <path d="M120.12 208.29c-3.88-2.9-7.77-4.35-11.65-4.35H91.03v104.47h17.45c3.88 0 7.77-1.45 11.65-4.35 3.88-2.9 5.82-7.25 5.82-13.06v-69.65c-.01-5.8-1.96-10.16-5.83-13.06zM404.1 32H43.9C19.7 32 .06 51.59 0 75.8v360.4C.06 460.41 19.7 480 43.9 480h360.2c24.21 0 43.84-19.59 43.9-43.8V75.8c-.06-24.21-19.7-43.8-43.9-43.8zM154.2 291.19c0 18.81-11.61 47.31-48.36 47.25h-46.4V172.98h47.38c35.44 0 47.36 28.46 47.37 47.28l.01 70.93zm100.68-88.66H201.6v38.42h32.57v29.57H201.6v38.41h53.29v29.57h-62.18c-11.16.29-20.44-8.53-20.72-19.69V193.7c-.27-11.15 8.56-20.41 19.71-20.69h63.19l-.01 29.52zm103.64 115.29c-13.2 30.75-36.85 24.63-47.44 0l-38.53-144.8h32.57l29.71 113.72 29.57-113.72h32.58l-38.46 144.8z" />
     </svg>
   )

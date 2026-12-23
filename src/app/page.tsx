@@ -4,21 +4,26 @@ import { Suspense, type ReactNode } from 'react'
 import { ArrowRightIcon } from '@radix-ui/react-icons'
 import ArticleGrid from '@/components/article-grid'
 import ArticleGridSkeleton from '@/components/article-grid-skeleton'
-import { ROUTES } from '@/constants'
+import { OPEN_GRAPH_BASE, ROUTES, SITE_NAME, SITE_URL } from '@/constants'
 
 const siteDescription =
   'Senior software engineer at Ascend Nano writing about web development, TypeScript, and the things I build.'
 
+/** How many posts the home page shows; the rest are one click away on /blog. */
+const LATEST_POSTS = 6
+
 export const metadata: Metadata = {
-  title: 'Ayuth Mangmesap',
+  title: SITE_NAME,
   description: siteDescription,
   openGraph: {
-    title: 'Ayuth Mangmesap',
+    ...OPEN_GRAPH_BASE,
+    type: 'website',
+    title: SITE_NAME,
     description: siteDescription,
-    url: 'https://ayuthmang-dev.vercel.app',
+    url: SITE_URL,
   },
   alternates: {
-    canonical: 'https://ayuthmang-dev.vercel.app',
+    canonical: SITE_URL,
   },
 }
 
@@ -59,8 +64,8 @@ function HomePage() {
         <ArrowLink href={ROUTES.BLOG}>All posts</ArrowLink>
       </div>
 
-      <Suspense fallback={<ArticleGridSkeleton rows={3} columns={3} />}>
-        <ArticleGrid />
+      <Suspense fallback={<ArticleGridSkeleton rows={2} columns={3} />}>
+        <ArticleGrid limit={LATEST_POSTS} />
       </Suspense>
     </div>
   )

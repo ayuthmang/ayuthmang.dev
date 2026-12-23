@@ -1,5 +1,8 @@
 import React from 'react'
 
+/**
+ * Text for screen readers only. In development, holding Alt reveals it.
+ */
 function VisuallyHidden({ children }: { children: React.ReactNode }) {
   const [forceShow, setForceShow] = React.useState(false)
 
@@ -20,7 +23,7 @@ function VisuallyHidden({ children }: { children: React.ReactNode }) {
 
       return () => {
         window.removeEventListener('keydown', handleKeyDown)
-        window.removeEventListener('keydown', handleKeyUp)
+        window.removeEventListener('keyup', handleKeyUp)
       }
     }
   }, [])
@@ -29,14 +32,10 @@ function VisuallyHidden({ children }: { children: React.ReactNode }) {
     return <>{children}</>
   }
 
-  return (
-    <div
-      className="absolute m-0 hidden h-px w-px border-0 p-0"
-      style={{ clip: 'rect(0 0 0 0)' }}
-    >
-      {children}
-    </div>
-  )
+  // `sr-only`, not `hidden`: `display: none` removes the text from the
+  // accessibility tree as well, which left its buttons without a name.
+  // A span, so it is valid inside a button.
+  return <span className="sr-only">{children}</span>
 }
 
 export default VisuallyHidden

@@ -1,19 +1,39 @@
 import axios from 'axios'
 import type { Item, RssToJsonMediumResponse } from './use-medium.types'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import {
+  extractImg,
+  longSlugFromLink,
+  slugFromLink,
+  stripTrackingPixels,
+} from '../lib/medium'
+
+export { extractImg, slugFromLink }
 
 const rssToJsonUrl =
   'https://api.rss2json.com/v1/api.json?rss_url=https://medium.com/feed/{username}'
 
+/** Give up on a hung request rather than stalling a build or a page. */
+const REQUEST_TIMEOUT_MS = 10_000
+
 export async function getLatestMediumPosts(username: string) {
   const response = await axios.get<RssToJsonMediumResponse>(
     rssToJsonUrl.replace('{username}', username),
+    { timeout: REQUEST_TIMEOUT_MS },
   )
   const responseData = response.data
-  responseData.items = response.data.items.map((item) => {
+  // rss2json reports some failures (bad feed, rate limit) as HTTP 200 with a
+  // non-"ok" status and no items. Treat that as the failure it is.
+  if (responseData.status !== 'ok' || !Array.isArray(responseData.items)) {
+    throw new Error(
+      `Medium feed responded with status "${String(responseData.status)}"`,
+    )
+  }
+  responseData.items = responseData.items.map((item) => {
     return {
       ...item,
-      thumbnail: extractImg(item.content) || '',
+      // The feed's own tracking pixel must never be picked as the cover.
+      thumbnail: extractImg(stripTrackingPixels(item.content)) || '',
     }
   })
   return responseData
@@ -28,31 +48,36 @@ export function useLatestMediumPosts(username: string) {
 
   return postsQuery
 }
-/**
- * Extracts the image from the response of the `use-medium-posts` hook
- *
- * @param response Response from `use-medium-posts` hook}
- */
-export function extractImg(response: string): string | null {
-  const regex = /<img[^>]*src\s*=\s*["']([^"']+)["']/i
-  const match = response.match(regex)
-  return match && match[1]
-}
-
-function stripQueryAndHash(value: string): string {
-  return value.split('?')[0].split('#')[0]
-}
 
 /**
- * Derives a short URL-safe slug from a Medium article link.
- * Medium article URLs end with a stable post id after the final hyphen.
+ * How long one fetched copy of the feed is reused. A build renders the home
+ * page, the blog list, the feed, the sitemap and two passes over every post;
+ * without this each of them asked the API again (25 requests for 10 posts),
+ * which is how builds ran into its rate limit.
  */
-export function slugFromLink(link: string): string {
-  const lastSegment = stripQueryAndHash(link).split('/').filter(Boolean).pop() ?? ''
-  if (!lastSegment) return ''
+const FEED_TTL_MS = 5 * 60 * 1000
+/** A failure is remembered briefly, so one outage is not retried per page. */
+const FEED_FAILURE_TTL_MS = 30 * 1000
 
-  const decodedSegment = decodeURIComponent(lastSegment)
-  return decodedSegment.split('-').pop() ?? decodedSegment
+type FeedCacheEntry = { expires: number; items: Promise<Item[]> }
+const feedCache = new Map<string, FeedCacheEntry>()
+
+function loadMediumItems(username: string): Promise<Item[]> {
+  const cached = feedCache.get(username)
+  if (cached && cached.expires > Date.now()) return cached.items
+
+  const items = getLatestMediumPosts(username).then((data) => data.items)
+  const entry: FeedCacheEntry = { expires: Date.now() + FEED_TTL_MS, items }
+  feedCache.set(username, entry)
+  items.catch(() => {
+    entry.expires = Date.now() + FEED_FAILURE_TTL_MS
+  })
+  return items
+}
+
+/** Forgets the cached feed. For tests. */
+export function clearMediumFeedCache() {
+  feedCache.clear()
 }
 
 /**
@@ -62,8 +87,7 @@ export function slugFromLink(link: string): string {
  */
 export async function getMediumItemsSafe(username: string): Promise<Item[]> {
   try {
-    const { items } = await getLatestMediumPosts(username)
-    return items
+    return await loadMediumItems(username)
   } catch (error) {
     console.warn(
       '[medium] failed to fetch posts, continuing without them:',
@@ -73,12 +97,29 @@ export async function getMediumItemsSafe(username: string): Promise<Item[]> {
   }
 }
 
+/** Finds the item a slug refers to: the short post id or the legacy long slug. */
+export function findMediumItemBySlug(items: Item[], slug: string): Item | null {
+  let normalizedSlug = slug
+  try {
+    normalizedSlug = decodeURIComponent(slug)
+  } catch {
+    // Not valid percent-encoding: compare the raw value instead.
+  }
+  return (
+    items.find((item) =>
+      [slugFromLink(item.link), longSlugFromLink(item.link)].includes(
+        normalizedSlug,
+      ),
+    ) ?? null
+  )
+}
+
 /**
  * Like {@link getMediumPostBySlug} but never throws; returns `null` on failure.
  */
 export async function getMediumPostBySlugSafe(username: string, slug: string) {
   try {
-    return await getMediumPostBySlug(username, slug)
+    return findMediumItemBySlug(await loadMediumItems(username), slug)
   } catch (error) {
     console.warn(
       '[medium] failed to fetch post by slug, continuing without it:',
@@ -92,13 +133,6 @@ export async function getMediumPostBySlugSafe(username: string, slug: string) {
  * Finds a single Medium post by its slug.
  */
 export async function getMediumPostBySlug(username: string, slug: string) {
-  const normalizedSlug = decodeURIComponent(slug)
   const { items } = await getLatestMediumPosts(username)
-  return (
-    items.find((item) => {
-      const itemPath = stripQueryAndHash(item.link).split('/').filter(Boolean).pop() ?? ''
-      const decodedItemPath = decodeURIComponent(itemPath)
-      return [slugFromLink(item.link), decodedItemPath].includes(normalizedSlug)
-    }) ?? null
-  )
+  return findMediumItemBySlug(items, slug)
 }

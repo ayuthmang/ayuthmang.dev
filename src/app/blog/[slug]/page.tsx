@@ -4,36 +4,23 @@ import Link from 'next/link'
 import { ArrowLeftIcon } from '@radix-ui/react-icons'
 import { Badge } from '@/components/ui/badge'
 import { TableOfContents } from '@/components/table-of-contents'
+import { OPEN_GRAPH_BASE, postUrl } from '@/constants'
 import {
-  getMediumItemsSafe,
-  getMediumPostBySlugSafe,
-  slugFromLink,
-} from '@/hooks/use-medium'
-import { getAllPosts, getPostBySlug, type Post } from '@/lib/posts'
-
-const MEDIUM_USERNAME = '@ayuthmang'
-const siteUrl = 'https://ayuthmang-dev.vercel.app'
+  getBlogPosts,
+  getMediumArticle,
+  langAttribute,
+  type MediumArticle,
+} from '@/lib/blog'
+import { formatPostDate, toMachineDate } from '@/lib/dates'
+import { getPostBySlug, type Post } from '@/lib/posts'
 
 type BlogPostPageProps = {
   params: Promise<{ slug: string }>
 }
 
-function formatDate(value: string): string {
-  return new Date(value).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
-}
-
 export async function generateStaticParams() {
-  const localSlugs = getAllPosts().map((post) => ({ slug: post.slug }))
-  const mediumItems = await getMediumItemsSafe(MEDIUM_USERNAME)
-  const mediumSlugs = mediumItems.map((post) => ({ slug: slugFromLink(post.link) }))
-
-  // Local slugs win over Medium slugs if they ever collide.
-  const seen = new Set(localSlugs.map((entry) => entry.slug))
-  return [...localSlugs, ...mediumSlugs.filter((entry) => !seen.has(entry.slug))]
+  // One list for the whole site: local slugs already win over Medium ones.
+  return (await getBlogPosts()).map((post) => ({ slug: post.slug }))
 }
 
 export async function generateMetadata({
@@ -43,40 +30,45 @@ export async function generateMetadata({
 
   const localPost = getPostBySlug(slug)
   if (localPost) {
+    const url = postUrl(localPost.slug)
     return {
       title: localPost.title,
       description: localPost.description,
       openGraph: {
+        ...OPEN_GRAPH_BASE,
         title: `${localPost.title} | Ayuth Mangmesap`,
         description: localPost.description,
-        url: `${siteUrl}/blog/${slug}`,
+        url,
         type: 'article',
-        publishedTime: localPost.date,
+        publishedTime: toMachineDate(localPost.date),
         tags: localPost.tags,
         ...(localPost.coverImage ? { images: [{ url: localPost.coverImage }] } : {}),
       },
-      alternates: { canonical: `${siteUrl}/blog/${slug}` },
+      alternates: { canonical: url },
     }
   }
 
-  const post = await getMediumPostBySlugSafe(MEDIUM_USERNAME, slug)
-  if (!post) return {}
+  const article = await getMediumArticle(slug)
+  if (!article) return {}
 
-  const description = post.description.replace(/<[^>]*>/g, '').slice(0, 160)
+  // Always the short slug, even when the page was reached through the legacy
+  // long one, so the two addresses do not compete as separate pages.
+  const url = postUrl(article.slug)
   return {
-    title: post.title,
-    description,
+    title: article.title,
+    description: article.description,
     openGraph: {
-      title: `${post.title} | Ayuth Mangmesap`,
-      description,
-      url: `${siteUrl}/blog/${slug}`,
+      ...OPEN_GRAPH_BASE,
+      title: `${article.title} | Ayuth Mangmesap`,
+      description: article.description,
+      url,
       type: 'article',
-      publishedTime: post.pubDate,
-      authors: [post.author],
-      tags: post.categories,
-      ...(post.thumbnail ? { images: [{ url: post.thumbnail }] } : {}),
+      publishedTime: toMachineDate(article.date),
+      authors: [article.author],
+      tags: article.tags,
+      ...(article.cover ? { images: [{ url: article.cover }] } : {}),
     },
-    alternates: { canonical: `${siteUrl}/blog/${slug}` },
+    alternates: { canonical: url },
   }
 }
 
@@ -92,8 +84,10 @@ function BackLink() {
   )
 }
 
+// `wrap-break-word` lets a long bare URL break instead of pushing the page
+// wider than a phone screen; code blocks still scroll inside their own box.
 const proseClassName =
-  'prose prose-neutral max-w-none dark:prose-invert prose-headings:font-bold prose-a:text-blue-600 prose-img:rounded-xl prose-headings:scroll-mt-24 dark:prose-a:text-blue-400'
+  'prose prose-neutral max-w-none wrap-break-word dark:prose-invert prose-headings:font-bold prose-a:text-blue-600 prose-img:rounded-xl prose-headings:scroll-mt-24 dark:prose-a:text-blue-400'
 
 async function LocalPost({ post }: { post: Post }) {
   // Dynamic import with a static prefix + `.mdx` suffix lets Turbopack build a
@@ -103,19 +97,23 @@ async function LocalPost({ post }: { post: Post }) {
   )
 
   return (
-    <div className="mx-auto max-w-5xl py-10">
-      <div className="lg:grid lg:grid-cols-[1fr_240px] lg:gap-12">
+    <div className="mx-auto max-w-5xl py-10" lang={langAttribute(post.lang)}>
+      {/* `minmax(0, 1fr)`: a long code line scrolls in its block instead of
+          stretching the column and pushing the outline off the page. */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-12">
         <div>
           <BackLink />
           <header className="mb-8">
             <h1 className="mb-3 text-3xl font-bold leading-tight">{post.title}</h1>
             <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-              <time dateTime={post.date}>{formatDate(post.date)}</time>
-              <span>·</span>
+              <time dateTime={toMachineDate(post.date)}>
+                {formatPostDate(post.date)}
+              </time>
+              <span aria-hidden>·</span>
               <span>{post.readingTime} min read</span>
               {post.tags.length > 0 ? (
                 <>
-                  <span>·</span>
+                  <span aria-hidden>·</span>
                   <div className="flex flex-wrap gap-2">
                     {post.tags.map((tag) => (
                       <Badge key={tag} variant="secondary">
@@ -142,22 +140,26 @@ async function LocalPost({ post }: { post: Post }) {
   )
 }
 
-async function MediumPost({ slug }: { slug: string }) {
-  const post = await getMediumPostBySlugSafe(MEDIUM_USERNAME, slug)
-  if (!post) notFound()
-
+function MediumPost({ article }: { article: MediumArticle }) {
   return (
     <div className="mx-auto max-w-3xl py-10">
       <BackLink />
       <header className="mb-8">
-        <h1 className="mb-3 text-3xl font-bold leading-tight">{post.title}</h1>
-        <div className="flex items-center gap-3 text-sm text-muted-foreground">
-          <span>{post.author}</span>
-          <span>·</span>
-          <time dateTime={post.pubDate}>{formatDate(post.pubDate)}</time>
-          <span>·</span>
+        <h1
+          lang={langAttribute(article.lang)}
+          className="mb-3 text-3xl font-bold leading-tight"
+        >
+          {article.title}
+        </h1>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+          <span>{article.author}</span>
+          <span aria-hidden>·</span>
+          <time dateTime={toMachineDate(article.date)}>
+            {formatPostDate(article.date)}
+          </time>
+          <span aria-hidden>·</span>
           <a
-            href={post.link}
+            href={article.link}
             target="_blank"
             rel="noopener noreferrer"
             className="underline underline-offset-2 transition-colors hover:text-foreground"
@@ -168,8 +170,9 @@ async function MediumPost({ slug }: { slug: string }) {
       </header>
 
       <article
+        lang={langAttribute(article.lang)}
         className={proseClassName}
-        dangerouslySetInnerHTML={{ __html: post.content }}
+        dangerouslySetInnerHTML={{ __html: article.html }}
       />
     </div>
   )
@@ -181,5 +184,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const localPost = getPostBySlug(slug)
   if (localPost) return <LocalPost post={localPost} />
 
-  return <MediumPost slug={slug} />
+  // Resolved here rather than inside a nested async component, so an unknown
+  // slug is rejected before any of the page is rendered.
+  const article = await getMediumArticle(slug)
+  if (!article) notFound()
+
+  return <MediumPost article={article} />
 }

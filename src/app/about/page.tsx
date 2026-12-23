@@ -11,7 +11,7 @@ import { BentoGrid, BentoCard } from '@/components/bento-grid'
 import { MascotBuddy } from '@/components/mascot'
 import { PlaygroundCard } from '@/components/playground-card'
 import { TechStack } from '@/components/tech-stack'
-import { PROFILE_LINKS } from '@/constants'
+import { OPEN_GRAPH_BASE, PROFILE_LINKS, absoluteUrl } from '@/constants'
 import { cn } from '@/utils'
 import {
   EnvelopeClosedIcon,
@@ -25,13 +25,15 @@ export const metadata: Metadata = {
   description:
     "Ayuth Mangmesap is a senior software engineer at Ascend Nano with 6+ years of experience building APIs and web platforms for banking and fintech. Currently pursuing a Master's in Computer Science at Chulalongkorn University.",
   openGraph: {
+    ...OPEN_GRAPH_BASE,
+    type: 'website',
     title: 'About | Ayuth Mangmesap',
     description:
       'Senior software engineer at Ascend Nano with 6+ years in banking and fintech. Security researcher, technical writer, and speaker.',
-    url: 'https://ayuthmang-dev.vercel.app/about',
+    url: absoluteUrl('/about'),
   },
   alternates: {
-    canonical: 'https://ayuthmang-dev.vercel.app/about',
+    canonical: absoluteUrl('/about'),
   },
 }
 
@@ -178,7 +180,7 @@ function AboutPage() {
         <BentoCard title="🎓 Education & Certifications">
           <div className="space-y-4">
             <div>
-              <h4 className="font-semibold">Chulalongkorn University</h4>
+              <h3 className="font-semibold">Chulalongkorn University</h3>
               <p className="text-sm text-gray-600 dark:text-gray-400">
                 Master&apos;s in Computer Science (2024 – Present)
               </p>
@@ -187,13 +189,13 @@ function AboutPage() {
               </p>
             </div>
             <div>
-              <h4 className="font-semibold">Thammasat University</h4>
+              <h3 className="font-semibold">Thammasat University</h3>
               <p className="text-sm text-gray-600 dark:text-gray-400">
                 Bachelor of Science in Computer Science (2015 – 2019)
               </p>
             </div>
             <div>
-              <h4 className="mb-2 font-semibold">Microsoft Certified</h4>
+              <h3 className="mb-2 font-semibold">Microsoft Certified</h3>
               <div className="flex flex-wrap gap-2">
                 {[
                   'Azure AI Fundamentals',
@@ -260,10 +262,11 @@ function AboutPage() {
             <MascotBuddy size={96} className="shrink-0" />
             <div>
               <p className="text-base leading-relaxed">
-                Kala (กะลา) is the little frog you see around this site. His
-                name means &ldquo;coconut shell&rdquo;. In Thai, a frog in a
-                coconut shell (กบในกะลา) is someone who believes their small
-                shell is the whole world.
+                Kala (<span lang="th">กะลา</span>) is the little frog you see
+                around this site. His name means &ldquo;coconut shell&rdquo;.
+                In Thai, a frog in a coconut shell (
+                <span lang="th">กบในกะลา</span>) is someone who believes their
+                small shell is the whole world.
               </p>
               <p className="mt-4 text-base leading-relaxed">
                 Kala climbed out to see what else is out there, and that is why
@@ -306,9 +309,9 @@ function WavingHand() {
 
 function Heading({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="font-header mb-3 text-center text-4xl font-bold tracking-tight md:text-5xl">
+    <h1 className="font-header mb-3 text-center text-4xl font-bold tracking-tight md:text-5xl">
       {children}
-    </h2>
+    </h1>
   )
 }
 
@@ -340,7 +343,7 @@ function ExperienceItem({
       />
       <div className="mb-2 flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h4 className="text-lg leading-snug font-semibold">{position}</h4>
+          <h3 className="text-lg leading-snug font-semibold">{position}</h3>
           <p className="font-medium text-blue-600 dark:text-blue-400">
             {company}
           </p>

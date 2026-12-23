@@ -1,5 +1,10 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import Mascot from '@/components/mascot'
+
+export const metadata: Metadata = {
+  title: 'Page not found',
+}
 
 function FourOFour() {
   return (
@@ -9,7 +14,7 @@ function FourOFour() {
         size={160}
         label="Kala the frog hiding under a coconut shell"
       />
-      <p className="mt-6 text-xl">Page does not exist</p>
+      <h1 className="mt-6 text-xl">Page does not exist</h1>
       <div className="my-4"></div>
       <LinkText href="/">👉 Bring me home 👈</LinkText>
     </div>

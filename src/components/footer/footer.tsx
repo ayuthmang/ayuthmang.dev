@@ -3,8 +3,10 @@ import React from 'react'
 import MaxWidthWrapper from '../max-width-wrapper'
 import { PROFILE_LINKS, ROUTES } from '@/constants'
 
+// `py-1` with a matching negative margin: a 24px-tall target (the links were
+// 17px) without moving anything.
 const linkClassName =
-  'rounded-sm transition-colors hover:text-foreground focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none'
+  '-my-1 inline-block rounded-sm py-1 transition-colors hover:text-foreground focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none'
 
 type FooterLinkProps = {
   href: string
