@@ -12,6 +12,9 @@
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/
 const ZONELESS_DATE_TIME =
   /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)$/
+/** Ends with Z, GMT, UTC, or a numeric offset after a time (e.g. "21:13:29 +0700"). */
+const HAS_ZONE =
+  /(?:Z|GMT|UTC?|\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?\s?[+-]\d{2}:?\d{2})(?:\s*\([^)]*\))?\s*$/i
 
 const longDateFormatter = new Intl.DateTimeFormat('en-US', {
   year: 'numeric',
@@ -32,12 +35,34 @@ export function parsePostDate(value: string): Date | null {
     date = new Date(`${trimmed}T00:00:00Z`)
   } else {
     const zoneless = ZONELESS_DATE_TIME.exec(trimmed)
-    date = zoneless
-      ? new Date(`${zoneless[1]}T${zoneless[2]}Z`)
-      : new Date(trimmed)
+    if (zoneless) {
+      date = new Date(`${zoneless[1]}T${zoneless[2]}Z`)
+    } else {
+      // Any other shape ("Jan 5, 2026", "2026/01/05"): let the engine read
+      // it, then, unless it names a zone, take what it read as UTC as well.
+      date = new Date(trimmed)
+      if (!Number.isNaN(date.getTime()) && !HAS_ZONE.test(trimmed)) {
+        date = wallClockAsUtc(date)
+      }
+    }
   }
 
   return Number.isNaN(date.getTime()) ? null : date
+}
+
+/** Re-reads a date's local calendar and clock fields as if they were UTC. */
+function wallClockAsUtc(date: Date): Date {
+  return new Date(
+    Date.UTC(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate(),
+      date.getHours(),
+      date.getMinutes(),
+      date.getSeconds(),
+      date.getMilliseconds(),
+    ),
+  )
 }
 
 /** Milliseconds since the epoch, or 0 for an unparseable date, for sorting. */

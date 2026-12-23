@@ -21,6 +21,7 @@ export function postUrl(slug: string): string {
 /** The site-wide share image, rendered by `src/app/opengraph-image.tsx`. */
 export const DEFAULT_OG_IMAGE = {
   url: '/opengraph-image',
+  type: 'image/png',
   width: 1200,
   height: 630,
   alt: `${SITE_NAME}, senior software engineer`,

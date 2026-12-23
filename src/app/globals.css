@@ -191,7 +191,12 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
+  /*
+    #121212: the dark page colour Chrome was already showing while the page
+    had no background of its own. The stock token (oklch 0.145, #0a0a0a) is
+    darker, and dark covers and code blocks lost their edges against it.
+  */
+  --background: oklch(0.1822 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);

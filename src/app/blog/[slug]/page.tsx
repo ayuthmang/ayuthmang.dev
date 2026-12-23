@@ -157,7 +157,11 @@ function MediumPost({ article }: { article: MediumArticle }) {
           <time dateTime={toMachineDate(article.date)}>
             {formatPostDate(article.date)}
           </time>
-          <span aria-hidden>·</span>
+          {/* On a phone the link wraps to its own line, where a separator
+              would dangle at the end of the first. */}
+          <span aria-hidden className="hidden sm:inline">
+            ·
+          </span>
           <a
             href={article.link}
             target="_blank"

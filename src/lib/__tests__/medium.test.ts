@@ -52,6 +52,12 @@ describe('decodeHtmlEntities', () => {
       '&bogus; &#0; &#xD800; &#99999999;',
     )
   })
+
+  test('Does not mistake an inherited object property for an entity', () => {
+    expect(decodeHtmlEntities('&constructor; &toString; &hasOwnProperty;')).toBe(
+      '&constructor; &toString; &hasOwnProperty;',
+    )
+  })
 })
 
 describe('isSameTitle', () => {
@@ -144,6 +150,26 @@ describe('stripTrackingPixels', () => {
 
   test('Leaves HTML without a pixel untouched', () => {
     expect(stripTrackingPixels('<p>Hello</p>')).toBe('<p>Hello</p>')
+  })
+
+  test('Accepts single quotes and other attributes around the src', () => {
+    expect(
+      stripTrackingPixels(
+        "<p>a</p><img alt='' width='1' src='https://medium.com/_/stat?event=post.clientViewed' height='1'><p>b</p>",
+      ),
+    ).toBe('<p>a</p><p>b</p>')
+  })
+
+  test('Stays fast on malformed markup that never closes', () => {
+    // The first, single-pattern version of this took seconds on 30 KB of this.
+    const hostile = '<img src="https://medium.com/_/stat?'.repeat(2000)
+
+    const startedAt = performance.now()
+    const result = stripTrackingPixels(hostile)
+    const elapsed = performance.now() - startedAt
+
+    expect(result).toBe(hostile)
+    expect(elapsed).toBeLessThan(500)
   })
 
   test('Stops the pixel being picked as the cover of a post with no pictures', () => {

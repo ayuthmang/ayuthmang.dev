@@ -128,6 +128,16 @@ describe('post language', () => {
     expect(getPostBySlug('english', options)?.lang).toBe('en')
   })
 
+  test('ignores code when detecting, so a Thai post with a long sample stays Thai', () => {
+    const fence = '`'.repeat(3)
+    const code = 'const value = compute(argument)\n'.repeat(16)
+    const options = writePosts({
+      'thai-with-code.mdx': `---\ntitle: บันทึก\ndate: 2026-02-01\n---\n\nติดตั้งแล้วใช้งานได้เลยครับ บันทึกการใช้งานเบื้องต้น ด้วยคำสั่ง \`pnpm install --frozen-lockfile\` ครับ\n\n${fence}ts\n${code}${fence}\n\n~~~bash\n${code}~~~\n`,
+    })
+
+    expect(getPostBySlug('thai-with-code', options)?.lang).toBe('th')
+  })
+
   test('can be set in the frontmatter', () => {
     const options = writePosts({
       'forced.mdx':

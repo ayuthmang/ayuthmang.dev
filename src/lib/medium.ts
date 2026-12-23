@@ -45,23 +45,28 @@ export function extractImg(html: string): string | null {
   return match && match[1]
 }
 
-const TRACKING_PIXEL =
-  /<img\b[^>]*\bsrc\s*=\s*["']https:\/\/medium\.com\/_\/stat\?[^"']*["'][^>]*>/gi
+const IMG_TAG = /<img\b[^>]*>/gi
+const TRACKING_PIXEL_SRC = /\bsrc\s*=\s*["']https:\/\/medium\.com\/_\/stat\?/i
 
 /**
  * Removes Medium's 1x1 "post.clientViewed" tracking image, which the feed
  * appends to every article. Left in, it pings medium.com from every reader's
  * browser and could be mistaken for the article's cover.
+ *
+ * Two simple passes (find each `<img>`, then look at its `src`) rather than
+ * one pattern, which backtracked badly on malformed markup.
  */
 export function stripTrackingPixels(html: string): string {
-  return html.replace(TRACKING_PIXEL, '')
+  return html.replace(IMG_TAG, (tag) => (TRACKING_PIXEL_SRC.test(tag) ? '' : tag))
 }
 
 // ---------------------------------------------------------------------------
 // Text
 // ---------------------------------------------------------------------------
 
-const NAMED_ENTITIES: Record<string, string> = {
+// A Map, not an object: a lookup like `&constructor;` must not reach
+// `Object.prototype`.
+const NAMED_ENTITIES = new Map<string, string>(Object.entries({
   amp: '&',
   lt: '<',
   gt: '>',
@@ -83,7 +88,7 @@ const NAMED_ENTITIES: Record<string, string> = {
   laquo: '«',
   raquo: '»',
   times: '×',
-}
+}))
 
 function fromCodePoint(codePoint: number, original: string): string {
   const isValid =
@@ -107,7 +112,7 @@ export function decodeHtmlEntities(text: string): string {
         const codePoint = parseInt(body.slice(isHex ? 2 : 1), isHex ? 16 : 10)
         return fromCodePoint(codePoint, original)
       }
-      return NAMED_ENTITIES[body.toLowerCase()] ?? original
+      return NAMED_ENTITIES.get(body.toLowerCase()) ?? original
     },
   )
 }

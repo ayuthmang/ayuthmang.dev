@@ -36,7 +36,14 @@ function Footer() {
     <MaxWidthWrapper>
       <footer className="text-muted-foreground border-border mt-16 border-t py-8 text-sm">
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2022–present Ayuth Mangmesap. All rights reserved.</p>
+          {/* Two unbreakable halves: on a narrow phone the line wraps
+              between them, never in the middle of the name. */}
+          <p className="text-center sm:text-left">
+            <span className="whitespace-nowrap">
+              © 2022–present Ayuth Mangmesap.
+            </span>{' '}
+            <span className="whitespace-nowrap">All rights reserved.</span>
+          </p>
           <nav aria-label="Footer">
             <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
               <li>

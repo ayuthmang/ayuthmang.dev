@@ -65,6 +65,16 @@ function normalizeDate(value: unknown): string {
   return String(value)
 }
 
+/**
+ * Drops fenced code blocks and inline code, so that a Thai post with a long
+ * code sample is not mistaken for English when its language is detected.
+ */
+function stripMarkdownCode(markdown: string): string {
+  return markdown
+    .replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, ' ')
+    .replace(/`[^`\n]*`/g, ' ')
+}
+
 function toPost(slug: string, fileContents: string): Post {
   const { data, content } = matter(fileContents)
   const frontmatter = data as Partial<PostFrontmatter>
@@ -84,7 +94,10 @@ function toPost(slug: string, fileContents: string): Post {
     tags: frontmatter.tags ?? [],
     draft: frontmatter.draft ?? false,
     coverImage: frontmatter.coverImage,
-    lang: frontmatter.lang === 'th' || frontmatter.lang === 'en' ? frontmatter.lang : detectLang(content),
+    lang:
+      frontmatter.lang === 'th' || frontmatter.lang === 'en'
+        ? frontmatter.lang
+        : detectLang(stripMarkdownCode(content)),
     readingTime: estimateReadingTime(fileContents),
     headings: extractHeadings(fileContents),
   }

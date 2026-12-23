@@ -406,6 +406,52 @@ describe('getMediumItemsSafe and getMediumPostBySlugSafe', () => {
     expect(await getMediumItemsSafe(MEDIUM_USERNAME)).toHaveLength(2)
   })
 
+  test('reuse the feed for five minutes, then fetch it again', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      const start = new Date('2026-01-01T00:00:00Z').getTime()
+      vi.setSystemTime(start)
+      const counter = countFeedRequests()
+
+      await getMediumItemsSafe(MEDIUM_USERNAME)
+      vi.setSystemTime(start + 5 * 60 * 1000 - 1000)
+      await getMediumItemsSafe(MEDIUM_USERNAME)
+      expect(counter.requests).toBe(1)
+
+      vi.setSystemTime(start + 5 * 60 * 1000 + 1000)
+      await getMediumItemsSafe(MEDIUM_USERNAME)
+      expect(counter.requests).toBe(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test('remember a failure for thirty seconds, not five minutes', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const start = new Date('2026-01-01T00:00:00Z').getTime()
+      vi.setSystemTime(start)
+      const failures = failFeedRequests(() =>
+        HttpResponse.json({ status: 'error' }, { status: 503 }),
+      )
+
+      expect(await getMediumItemsSafe(MEDIUM_USERNAME)).toEqual([])
+      vi.setSystemTime(start + 29 * 1000)
+      expect(await getMediumItemsSafe(MEDIUM_USERNAME)).toEqual([])
+      expect(failures.requests).toBe(1)
+
+      // The API is back. The failure is forgotten after 30 s, so the next
+      // caller gets the posts without waiting out the five-minute cache.
+      const recovered = countFeedRequests()
+      vi.setSystemTime(start + 31 * 1000)
+      expect(await getMediumItemsSafe(MEDIUM_USERNAME)).toHaveLength(2)
+      expect(recovered.requests).toBe(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   test('getMediumPostBySlugSafe returns null for a slug that is not in the feed', async () => {
     countFeedRequests()
 
