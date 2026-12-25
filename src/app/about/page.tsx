@@ -23,13 +23,13 @@ import Image from 'next/image'
 export const metadata: Metadata = {
   title: 'About',
   description:
-    "Ayuth Mangmesap is a senior software engineer at Ascend Bank with 6+ years of experience building APIs and web platforms for banking and fintech. Currently pursuing a Master's in Computer Science at Chulalongkorn University.",
+    "Ayuth Mangmesap is a senior software engineer at Ascend with 6+ years of experience building APIs and web platforms for banking and fintech. Currently pursuing a Master's in Computer Science at Chulalongkorn University.",
   openGraph: {
     ...OPEN_GRAPH_BASE,
     type: 'website',
     title: 'About | Ayuth Mangmesap',
     description:
-      'Senior software engineer at Ascend Bank with 6+ years in banking and fintech. Security researcher, technical writer, and speaker.',
+      'Senior software engineer at Ascend with 6+ years in banking and fintech. Security researcher, technical writer, and speaker.',
     url: absoluteUrl('/about'),
   },
   alternates: {
@@ -62,7 +62,7 @@ function AboutPage() {
         <BentoCard title="👨‍💻 About Me" className="md:col-span-2 md:row-span-2">
           <p className="text-base leading-relaxed">
             I&apos;m a senior software engineer with 6+ years of experience in
-            banking and fintech. At <strong>Ascend Bank</strong>, I design and
+            banking and fintech. At <strong>Ascend</strong>, I design and
             maintain a Kotlin and Spring Boot service that brings together 15+
             backend services into one API. Before that, I built cryptocurrency
             trading and B2B e-commerce platforms at OOZOU, and worked on open
@@ -150,7 +150,7 @@ function AboutPage() {
         <BentoCard title="💼 Professional Journey" className="md:col-span-2">
           <div className="relative ml-1.5 space-y-8 border-l-2 border-gray-200 pl-4 md:pl-6 dark:border-gray-800">
             <ExperienceItem
-              company="Ascend Bank"
+              company="Ascend"
               position="Senior Engineer"
               period="Nov 2025 – Present"
               description="Designing and maintaining a Kotlin and Spring Boot BFF (API composition) service on AWS EKS that brings together 15+ downstream services."
