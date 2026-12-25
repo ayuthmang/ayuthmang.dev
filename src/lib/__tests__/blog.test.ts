@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import type { Item } from '../../hooks/use-medium.types'
-import { langAttribute, mergeBlogPosts, toMediumArticle } from '../blog'
+import { langAttribute, mergeBlogPosts, nextBlogPost, toMediumArticle } from '../blog'
 import type { Post } from '../posts'
 
 const PIXEL =
@@ -37,6 +37,29 @@ function localPost(overrides: Partial<Post> = {}): Post {
     ...overrides,
   }
 }
+
+describe('nextBlogPost', () => {
+  const posts = mergeBlogPosts(
+    [localPost(), localPost({ slug: 'older', date: '2023-10-10' })],
+    [mediumItem()],
+  )
+
+  test('uses the same order and canonical slugs as the mixed blog index', () => {
+    expect(nextBlogPost(posts, 'fire-and-then-what')?.slug).toBe('baddf986e059')
+    expect(nextBlogPost(posts, 'baddf986e059')?.slug).toBe('older')
+  })
+
+  test('never sends a reader back to the same article', () => {
+    expect(nextBlogPost([posts[0], ...posts], posts[0].slug)).toBe(posts[1])
+  })
+
+  test('falls back to the index for the last, only or missing post', () => {
+    expect(nextBlogPost(posts, 'older')).toBeUndefined()
+    expect(nextBlogPost([posts[0]], posts[0].slug)).toBeUndefined()
+    expect(nextBlogPost(posts, 'missing')).toBeUndefined()
+    expect(nextBlogPost([], 'missing')).toBeUndefined()
+  })
+})
 
 describe('toMediumArticle', () => {
   test('Produces a clean article from a raw feed item', () => {

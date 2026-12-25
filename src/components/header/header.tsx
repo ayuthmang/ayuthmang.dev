@@ -111,16 +111,16 @@ function HomeLink({
 }: React.ComponentProps<typeof NextLink>) {
   return (
     <NextLink
-      className="group flex items-center gap-2 transition-all duration-300 ease-in-out hover:scale-110"
+      className="group flex items-center gap-2 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-in-out motion-safe:hover:scale-110"
       {...props}
     >
-      {/* Kala watches the pointer, and grins while the link is hovered or focused. */}
+      {/* Kala follows the pointer until you catch his eye. */}
       <MascotGaze
         size={32}
         className="block group-hover:hidden group-focus-visible:hidden"
       />
       <Mascot
-        pose="happy"
+        pose="smug"
         size={32}
         className="hidden group-hover:block group-focus-visible:block"
       />

@@ -118,6 +118,13 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
   return mergeBlogPosts(getAllPosts(), await getMediumItemsSafe(MEDIUM_USERNAME))
 }
 
+/** Follow the blog index in order. At the end, send the reader back to the index. */
+export function nextBlogPost(posts: BlogPost[], slug: string): BlogPost | undefined {
+  const index = posts.findIndex((post) => post.slug === slug)
+  if (index < 0) return undefined
+  return posts.slice(index + 1).find((post) => post.slug !== slug)
+}
+
 /**
  * The Medium article behind a slug (its short id, or the legacy long slug),
  * or `null` if there is none or the feed cannot be reached.
