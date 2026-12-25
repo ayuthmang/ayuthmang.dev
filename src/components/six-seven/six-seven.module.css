@@ -1,0 +1,53 @@
+/* The two digits go up and down in turn, like the hands in the "67" meme. */
+.digit {
+  display: inline-block;
+}
+
+.playing .digit {
+  animation: weigh 0.4s ease-in-out 3 alternate-reverse;
+}
+
+.playing .digit:last-child {
+  animation-direction: alternate;
+}
+
+.pop {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  animation: pop 1.3s ease-out;
+}
+
+@keyframes weigh {
+  from {
+    transform: translateY(-4px);
+  }
+  to {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  20%,
+  70% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playing .digit {
+    animation: none;
+  }
+}

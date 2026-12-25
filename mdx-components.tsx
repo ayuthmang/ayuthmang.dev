@@ -4,6 +4,8 @@ import Link from 'next/link'
 import Callout from '@/components/callout'
 import Figure from '@/components/figure'
 import PieChart from '@/components/pie-chart'
+import SixSeven from '@/components/six-seven'
+import Timeline, { TimelineDay, TimelineEvent } from '@/components/timeline'
 import { Pre } from '@/components/mdx-pre'
 
 /**
@@ -17,6 +19,10 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     Callout,
     Figure,
     PieChart,
+    SixSeven,
+    Timeline,
+    TimelineDay,
+    TimelineEvent,
     pre: Pre,
     a: ({ href = '', ...props }) => {
       const isInternal = href.startsWith('/') || href.startsWith('#')
