@@ -7,7 +7,7 @@ import ArticleGridSkeleton from '@/components/article-grid-skeleton'
 import { OPEN_GRAPH_BASE, ROUTES, SITE_NAME, SITE_URL } from '@/constants'
 
 const siteDescription =
-  'Senior software engineer at Ascend Nano writing about web development, TypeScript, and the things I build.'
+  'Senior software engineer at Ascend Bank writing about web development, TypeScript, and the things I build.'
 
 /** How many posts the home page shows; the rest are one click away on /blog. */
 const LATEST_POSTS = 6
@@ -50,7 +50,7 @@ function HomePage() {
           Hi, I&apos;m Ayuth.
         </h1>
         <p className="text-muted-foreground mt-3 max-w-2xl text-lg text-balance">
-          Senior software engineer at Ascend Nano, building APIs and web
+          Senior software engineer at Ascend Bank, building APIs and web
           platforms with Kotlin, Spring Boot, React, and TypeScript. I write
           about web development and whatever I&apos;m learning along the way.
         </p>
