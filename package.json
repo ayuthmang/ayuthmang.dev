@@ -25,7 +25,7 @@
     "@radix-ui/react-tooltip": "^1.2.10",
     "@tanstack/react-query": "^5.101.0",
     "@vercel/analytics": "^2.0.1",
-    "axios": "1.18.0",
+    "axios": "1.22.0",
     "canvas-confetti": "^1.9.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -55,7 +55,7 @@
     "@types/react-dom": "^19.2.3",
     "brace-expansion": "^5.0.9",
     "eslint": "^9.39.4",
-    "eslint-config-next": "16.2.11",
+    "eslint-config-next": "16.4.5",
     "msw": "^2.14.6",
     "postcss": "8.5.23",
     "prettier": "^3.8.4",
@@ -72,12 +72,21 @@
       "brace-expansion@>=1.0.0 <1.1.18": "^1.1.18",
       "brace-expansion@>=5.0.0 <5.0.9": "^5.0.9",
       "browserslist@>=4.0.0 <4.28.7": "^4.28.7",
-      "toml@>=3.0.0 <4.0.0": "^4.2.0",
+      "toml@>=3.0.0 <5.0.1": "^5.0.1",
       "@vitest/mocker@>=3.0.0 <4.0.0": "^4.1.11",
       "baseline-browser-mapping@>=2.0.0 <2.11.0": "^2.11.0",
-      "sharp@>=0.35.0 <0.35.4": "^0.35.4",
       "js-yaml@>=3.0.0 <3.15.2": "^3.15.2",
-      "js-yaml@>=4.0.0 <4.3.2": "^4.3.2"
+      "js-yaml@>=4.0.0 <4.3.2": "^4.3.2",
+      "@vitest/mocker@>=4.0.0 <4.1.12": "^4.1.12",
+      "cross-spawn@>=7.0.0 <7.1.1": "^7.1.1",
+      "postcss-selector-parser@>=6.0.0 <6.1.5": "^6.1.5",
+      "semver@>=6.0.0 <6.3.2": "^6.3.2",
+      "semver@>=7.0.0 <7.8.6": "^7.8.6",
+      "source-map-js@>=1.0.0 <1.2.2": "^1.2.2",
+      "vite@>=7.0.0 <7.3.8": "^7.3.8",
+      "zod@>=4.0.0 <4.6.6": "^4.6.6",
+      "minimatch@>=9.0.0 <11.0.8": "^11.0.8",
+      "hast-util-from-html@>=2.0.0 <2.1.0": "^2.1.0"
     }
   }
 }
