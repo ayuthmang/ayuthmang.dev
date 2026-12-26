@@ -1,0 +1,45 @@
+.frames {
+  display: grid;
+  grid-template-columns: 100% 100%;
+}
+
+/* Step between drawings so the two faces never blend together. */
+@keyframes glance {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes hop {
+  35% {
+    translate: 0 -9px;
+  }
+  70% {
+    translate: 0 0;
+  }
+  85% {
+    translate: 0 -2px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* As the link comes into view, the wave turns into a side-eye. */
+  @supports (animation-timeline: view()) {
+    .frames {
+      animation: glance 1s step-end both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+
+  .link:is(:hover, :focus-visible) .kala {
+    animation: hop 500ms ease-out;
+  }
+
+  .link:is(:hover, :focus-visible) .frames {
+    animation: glance 320ms step-end both;
+  }
+}

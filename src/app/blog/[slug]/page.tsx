@@ -13,6 +13,7 @@ import {
 } from '@/lib/blog'
 import { formatPostDate, toMachineDate } from '@/lib/dates'
 import { getPostBySlug, type Post } from '@/lib/posts'
+import { ReadNext } from './read-next'
 
 type BlogPostPageProps = {
   params: Promise<{ slug: string }>
@@ -129,6 +130,7 @@ async function LocalPost({ post }: { post: Post }) {
           <article id="post-content" className={proseClassName}>
             <MDXContent />
           </article>
+          <ReadNext slug={post.slug} />
         </div>
         <TableOfContents
           headings={post.headings}
@@ -178,6 +180,7 @@ function MediumPost({ article }: { article: MediumArticle }) {
         className={proseClassName}
         dangerouslySetInnerHTML={{ __html: article.html }}
       />
+      <ReadNext slug={article.slug} />
     </div>
   )
 }
