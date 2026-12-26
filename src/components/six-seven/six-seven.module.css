@@ -11,6 +11,16 @@
   animation-direction: alternate;
 }
 
+/* A single, always-visible squiggle under both digits, never animated. */
+.underline {
+  position: absolute;
+  inset-inline-start: -0.04em;
+  bottom: 0.09em;
+  width: calc(100% + 0.08em);
+  height: 0.25em;
+  pointer-events: none;
+}
+
 .pop {
   position: absolute;
   bottom: 100%;
