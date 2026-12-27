@@ -8,6 +8,7 @@ import {
   htmlToParagraphs,
   isSameTitle,
   longSlugFromLink,
+  restoreTruncatedTitle,
   slugFromLink,
   stripDuplicateTitleHeading,
   stripTrackingPixels,
@@ -353,5 +354,55 @@ describe('slugFromLink and longSlugFromLink', () => {
     expect(
       longSlugFromLink('https://medium.com/ayuth/%E0%B8%95%E0%B8%B4%E0%B8%94-cli-b5560900f8ce'),
     ).toBe('ติด-cli-b5560900f8ce')
+  })
+})
+
+describe('restoreTruncatedTitle', () => {
+  const full =
+    '“กล้าตั้งคำถามกับสิ่งเดิม, ยึดลูกค้าเป็นศูนย์กลาง, มี Growth Mindset”: CEO แชร์ Culture ของ SCB TechX'
+  const cut =
+    '“กล้าตั้งคำถามกับสิ่งเดิม, ยึดลูกค้าเป็นศูนย์กลาง, มี Growth Mindset”: CEO แชร์ Culture ของ SCB…'
+
+  test('Takes the full title from the opening heading when the feed cut it', () => {
+    expect(restoreTruncatedTitle(cut, `<h3>${full}</h3><p>Body</p>`)).toBe(full)
+  })
+
+  test('Lets the repeated heading be recognised and removed', () => {
+    const html = `<h3>${full}</h3><p>Body</p>`
+    const title = restoreTruncatedTitle(cut, html)
+
+    expect(stripDuplicateTitleHeading(html, cut)).toBe(html) // the bug
+    expect(stripDuplicateTitleHeading(html, title)).toBe('<p>Body</p>')
+  })
+
+  test('Accepts three dots and a space before the ellipsis', () => {
+    const html = '<h3>A fairly long article title that goes on and on</h3>'
+    expect(restoreTruncatedTitle('A fairly long article title that ...', html)).toBe(
+      'A fairly long article title that goes on and on',
+    )
+  })
+
+  test('Keeps a title that was not cut', () => {
+    const html = '<h3>A fairly long article title, the director’s cut</h3>'
+    expect(restoreTruncatedTitle('A fairly long article title', html)).toBe(
+      'A fairly long article title',
+    )
+  })
+
+  test('Keeps the cut title when the heading says something else', () => {
+    expect(
+      restoreTruncatedTitle('A fairly long article title that…', '<h3>TL;DR</h3><p>Body</p>'),
+    ).toBe('A fairly long article title that…')
+  })
+
+  test('Keeps the cut title when the heading is not the first thing', () => {
+    const html = '<p>Intro</p><h3>A fairly long article title that goes on</h3>'
+    expect(restoreTruncatedTitle('A fairly long article title that…', html)).toBe(
+      'A fairly long article title that…',
+    )
+  })
+
+  test('Does not guess from a very short stub', () => {
+    expect(restoreTruncatedTitle('Wait…', '<h3>Wait for it, there is more</h3>')).toBe('Wait…')
   })
 })

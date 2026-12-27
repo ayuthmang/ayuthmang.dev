@@ -73,10 +73,14 @@ function AboutPage() {
             Beyond code, I enjoy{' '}
             <Tooltip>
               <TooltipTrigger asChild>
-                <span className="relative cursor-pointer font-semibold">
+                {/* A button, so the tooltip also opens from the keyboard. */}
+                <button
+                  type="button"
+                  className="relative cursor-pointer rounded-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
                   exploring vulnerabilities
                   <span className="absolute bottom-0 left-0 -z-10 h-[6px] w-full translate-y-[2px] bg-yellow-300/60"></span>
-                </span>
+                </button>
               </TooltipTrigger>
               <TooltipContent className="flex flex-col items-center p-4">
                 <Image

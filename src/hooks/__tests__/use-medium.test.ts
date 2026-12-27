@@ -10,6 +10,7 @@ import {
   getMediumItemsSafe,
   getMediumPostBySlug,
   getMediumPostBySlugSafe,
+  getMediumPostBySlugStrict,
 } from '../use-medium'
 import type { RssToJsonMediumResponse } from '../use-medium.types'
 
@@ -373,6 +374,25 @@ describe('getMediumItemsSafe and getMediumPostBySlugSafe', () => {
     expect(await getMediumItemsSafe(MEDIUM_USERNAME)).toEqual([])
     expect(await getMediumPostBySlugSafe(MEDIUM_USERNAME, '337b6ff5f540')).toBeNull()
     expect(warn).toHaveBeenCalled()
+  })
+
+  test('the strict lookup tells "feed down" apart from "no such post"', async () => {
+    // The post page answers `null` with a 404, and a 404 is cached. A feed
+    // failure must therefore throw, not look like a missing post.
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    failFeedRequests(() => HttpResponse.json({ status: 'error' }, { status: 429 }))
+
+    await expect(
+      getMediumPostBySlugStrict(MEDIUM_USERNAME, '337b6ff5f540'),
+    ).rejects.toThrow()
+
+    clearMediumFeedCache()
+    countFeedRequests()
+
+    expect(await getMediumPostBySlugStrict(MEDIUM_USERNAME, 'no-such-post')).toBeNull()
+    expect(
+      (await getMediumPostBySlugStrict(MEDIUM_USERNAME, '337b6ff5f540'))?.guid,
+    ).toBe(MEDIUM_RESPONSE_FIXTURE.items[0].guid)
   })
 
   test('return nothing when the API answers 200 with an error status', async () => {

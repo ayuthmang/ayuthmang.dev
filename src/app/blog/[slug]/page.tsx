@@ -8,6 +8,7 @@ import { OPEN_GRAPH_BASE, postUrl } from '@/constants'
 import {
   getBlogPosts,
   getMediumArticle,
+  getMediumArticleOrThrow,
   langAttribute,
   type MediumArticle,
 } from '@/lib/blog'
@@ -50,7 +51,9 @@ export async function generateMetadata({
   }
 
   const article = await getMediumArticle(slug)
-  if (!article) return {}
+  // Without a title here the layout's default one replaced the 404 page's
+  // "Page not found" in the browser tab.
+  if (!article) return { title: 'Page not found' }
 
   // Always the short slug, even when the page was reached through the legacy
   // long one, so the two addresses do not compete as separate pages.
@@ -193,7 +196,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   // Resolved here rather than inside a nested async component, so an unknown
   // slug is rejected before any of the page is rendered.
-  const article = await getMediumArticle(slug)
+  // A feed failure throws here instead of becoming `notFound()`: a 404 for
+  // an address that is not prerendered is cached, so one failed request left
+  // a real article "not found" until the next deploy.
+  const article = await getMediumArticleOrThrow(slug)
   if (!article) notFound()
 
   return <MediumPost article={article} />
