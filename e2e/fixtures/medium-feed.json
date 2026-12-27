@@ -1,0 +1,45 @@
+{
+  "status": "ok",
+  "feed": {
+    "url": "https://medium.com/feed/@ayuthmang",
+    "title": "Stories by Ayuth Mangmesap on Medium",
+    "link": "https://medium.com/@ayuthmang",
+    "author": "",
+    "description": "Made-up feed for the end-to-end tests",
+    "image": ""
+  },
+  "items": [
+    {
+      "title": "A made-up article for the end-to-end tests",
+      "pubDate": "2026-10-02 08:15:00",
+      "link": "https://medium.com/@ayuthmang/a-made-up-article-for-the-end-to-end-tests-a1b2c3d4e5f6?source=rss-000000000000------2",
+      "guid": "https://medium.com/p/a1b2c3d4e5f6",
+      "author": "Ayuth Mangmesap",
+      "thumbnail": "",
+      "description": "<h3>A made-up article for the end-to-end tests</h3><p>This article does not exist on Medium. It stands in for a real one so the tests never depend on the network.</p><h3>A section heading</h3><p>A paragraph with a long bare address: <a href=\"https://example.com/a-very-long-address-that-must-wrap-on-a-phone-screen/a-very-long-address-that-must-wrap-on-a-phone-screen/a-very-long-address-that-must-wrap-on-a-phone-screen/a-very-long-address-that-must-wrap-on-a-phone-screen/\">https://example.com/a-very-long-address-that-must-wrap-on-a-phone-screen/a-very-long-address-that-must-wrap-on-a-phone-screen/a-very-long-address-that-must-wrap-on-a-phone-screen/a-very-long-address-that-must-wrap-on-a-phone-screen/</a></p><pre>const answer = 42 // a code line long enough that it has to scroll inside its own box on a narrow phone screen</pre><ul><li>First point</li><li>Second point</li></ul>",
+      "content": "<h3>A made-up article for the end-to-end tests</h3><p>This article does not exist on Medium. It stands in for a real one so the tests never depend on the network.</p><h3>A section heading</h3><p>A paragraph with a long bare address: <a href=\"https://example.com/a-very-long-address-that-must-wrap-on-a-phone-screen/a-very-long-address-that-must-wrap-on-a-phone-screen/a-very-long-address-that-must-wrap-on-a-phone-screen/a-very-long-address-that-must-wrap-on-a-phone-screen/\">https://example.com/a-very-long-address-that-must-wrap-on-a-phone-screen/a-very-long-address-that-must-wrap-on-a-phone-screen/a-very-long-address-that-must-wrap-on-a-phone-screen/a-very-long-address-that-must-wrap-on-a-phone-screen/</a></p><pre>const answer = 42 // a code line long enough that it has to scroll inside its own box on a narrow phone screen</pre><ul><li>First point</li><li>Second point</li></ul><img src=\"https://medium.com/_/stat?event=post.clientViewed&referrerSource=full_rss&postId=a1b2c3d4e5f6\" width=\"1\" height=\"1\" alt=\"\">",
+      "enclosure": {},
+      "categories": [
+        "testing",
+        "playwright",
+        "nextjs",
+        "typescript"
+      ]
+    },
+    {
+      "title": "บันทึกทดสอบภาษาไทยสำหรับชุดทดสอบ",
+      "pubDate": "2026-09-01 03:00:00",
+      "link": "https://medium.com/@ayuthmang/%E0%B8%9A%E0%B8%B1%E0%B8%99%E0%B8%97%E0%B8%B6%E0%B8%81%E0%B8%97%E0%B8%94%E0%B8%AA%E0%B8%AD%E0%B8%9A%E0%B8%A0%E0%B8%B2%E0%B8%A9%E0%B8%B2%E0%B9%84%E0%B8%97%E0%B8%A2-b2c3d4e5f6a1?source=rss-000000000000------2",
+      "guid": "https://medium.com/p/b2c3d4e5f6a1",
+      "author": "Ayuth Mangmesap",
+      "thumbnail": "",
+      "description": "<p>บทความนี้ไม่มีอยู่จริงบน Medium เขียนขึ้นเพื่อใช้ทดสอบการแสดงผลภาษาไทยบนหน้าเว็บเท่านั้น ข้อความยาวพอให้ตรวจจับภาษาได้ถูกต้อง</p><h3>หัวข้อย่อย</h3><p>ย่อหน้าที่สองของบทความทดสอบ</p>",
+      "content": "<p>บทความนี้ไม่มีอยู่จริงบน Medium เขียนขึ้นเพื่อใช้ทดสอบการแสดงผลภาษาไทยบนหน้าเว็บเท่านั้น ข้อความยาวพอให้ตรวจจับภาษาได้ถูกต้อง</p><h3>หัวข้อย่อย</h3><p>ย่อหน้าที่สองของบทความทดสอบ</p><img src=\"https://medium.com/_/stat?event=post.clientViewed&referrerSource=full_rss&postId=a1b2c3d4e5f6\" width=\"1\" height=\"1\" alt=\"\">",
+      "enclosure": {},
+      "categories": [
+        "thai",
+        "testing"
+      ]
+    }
+  ]
+}

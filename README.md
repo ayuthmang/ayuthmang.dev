@@ -20,8 +20,22 @@ pnpm dev        # http://localhost:3000
 | `pnpm start` | Serve the production build |
 | `pnpm lint` | ESLint |
 | `pnpm test` | Unit tests (Vitest) |
+| `pnpm test:e2e` | End-to-end tests (Playwright) |
 
-CI runs lint, tests and a build on every pull request.
+CI runs lint, unit tests, a build and the end-to-end tests on every pull request.
+
+## End-to-end tests
+
+The tests in `e2e/` open real pages from a production build in Chromium, WebKit (Safari's engine) and two phone sizes.
+
+```bash
+pnpm exec playwright install chromium webkit   # once
+pnpm test:e2e                                  # everything
+pnpm test:e2e --project=mobile-safari          # one browser
+pnpm test:e2e:ui                               # watch and debug
+```
+
+`pnpm test:e2e` builds and serves the site by itself. The Medium feed comes from `e2e/fixtures/medium-feed.json`, served by a small local server, so the tests never touch the network: `MEDIUM_FEED_URL` tells the site to read the feed from there. Test files end in `.e2e.ts`, which keeps them out of Vitest.
 
 ## Where things live
 
