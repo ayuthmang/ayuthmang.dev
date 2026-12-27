@@ -7,6 +7,8 @@ const PAGES = [
   { name: 'local post', path: `/blog/${POSTS.local.slug}` },
   // The fixture article carries a very long bare URL and a long code line.
   { name: 'Medium article', path: `/blog/${POSTS.medium.slug}` },
+  // This one embeds a player that Medium sizes wider than a phone.
+  { name: 'Medium article with an embed', path: `/blog/${POSTS.mediumLongTitle.slug}` },
   { name: 'Thai Medium article', path: `/blog/${POSTS.mediumThai.slug}` },
   { name: 'missing page', path: '/this-page-does-not-exist' },
 ]

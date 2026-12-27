@@ -38,6 +38,32 @@ test.describe('Medium article', () => {
     )
   })
 
+  test('restores a title that Medium cut short, and shows it once', async ({ page }) => {
+    await page.goto(`/blog/${POSTS.mediumLongTitle.slug}`)
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: POSTS.mediumLongTitle.title }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: POSTS.mediumLongTitle.title }),
+    ).toHaveCount(1)
+    await expect(page).toHaveTitle(new RegExp(POSTS.mediumLongTitle.title))
+  })
+
+  test('keeps an embedded player inside the screen', async ({ page }) => {
+    await page.goto(`/blog/${POSTS.mediumLongTitle.slug}`)
+
+    // Medium hands the player over 854px wide.
+    const player = page.getByRole('main').locator('iframe')
+    await expect(player).toBeAttached()
+    const box = await player.boundingBox()
+    const viewport = page.viewportSize()
+
+    expect(box).not.toBeNull()
+    expect(box!.x).toBeGreaterThanOrEqual(0)
+    expect(box!.x + box!.width).toBeLessThanOrEqual(viewport!.width)
+  })
+
   test('marks a Thai article as Thai', async ({ page }) => {
     await page.goto(`/blog/${POSTS.mediumThai.slug}`)
 

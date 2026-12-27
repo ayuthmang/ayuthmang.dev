@@ -1,4 +1,4 @@
-import { expect, hasMenuButton, test } from './test'
+import { expect, hasMenuButton, MENU_BREAKPOINT, test } from './test'
 
 test.describe('site navigation', () => {
   test('the header leads to the blog and the about page', async ({ page }) => {
@@ -55,6 +55,41 @@ test.describe('site navigation', () => {
     await expect(menu).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(menu).toBeHidden()
+  })
+
+  test('the menu has a single button to open it', async ({ page }) => {
+    test.skip(!hasMenuButton(page), 'Wide screens show the links in the header')
+
+    await page.goto('/')
+    const openMenu = page.getByRole('button', { name: 'Open menu', includeHidden: true })
+    await expect(openMenu).toHaveCount(1)
+
+    await openMenu.click()
+    await expect(page.getByRole('dialog', { name: 'Mobile Menu' })).toBeVisible()
+    await expect(openMenu).toHaveCount(1)
+  })
+
+  test('the menu closes when the screen grows wide enough for the header links', async ({
+    page,
+  }) => {
+    test.skip(!hasMenuButton(page), 'Wide screens show the links in the header')
+
+    await page.goto('/blog')
+    const menu = page.getByRole('dialog', { name: 'Mobile Menu' })
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    await expect(menu).toBeVisible()
+
+    // A rotated tablet, or a window dragged wider.
+    const { height } = page.viewportSize()!
+    await page.setViewportSize({ width: MENU_BREAKPOINT + 132, height })
+
+    await expect(menu).toBeHidden()
+    await expect(
+      page.getByRole('banner').getByRole('link', { name: 'Blog', exact: true }),
+    ).toBeVisible()
+    // The page is no longer locked behind the menu.
+    await page.evaluate(() => window.scrollTo(0, 300))
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
   })
 
   test('the footer links to the blog, the about page and the feed', async ({ page }) => {
