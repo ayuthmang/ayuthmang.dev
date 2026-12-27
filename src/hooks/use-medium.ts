@@ -10,15 +10,26 @@ import {
 
 export { extractImg, slugFromLink }
 
-const rssToJsonUrl =
+const DEFAULT_FEED_URL =
   'https://api.rss2json.com/v1/api.json?rss_url=https://medium.com/feed/{username}'
+
+/**
+ * Where the Medium feed is fetched from. `MEDIUM_FEED_URL` replaces the real
+ * API with another address in the same response shape; the end-to-end tests
+ * point it at a local server (see `e2e/mock-feed-server.mjs`) so they never
+ * depend on Medium being reachable. `{username}` is filled in when present.
+ */
+export function mediumFeedUrl(username: string): string {
+  const template = process.env.MEDIUM_FEED_URL || DEFAULT_FEED_URL
+  return template.replace('{username}', username)
+}
 
 /** Give up on a hung request rather than stalling a build or a page. */
 const REQUEST_TIMEOUT_MS = 10_000
 
 export async function getLatestMediumPosts(username: string) {
   const response = await axios.get<RssToJsonMediumResponse>(
-    rssToJsonUrl.replace('{username}', username),
+    mediumFeedUrl(username),
     { timeout: REQUEST_TIMEOUT_MS },
   )
   const responseData = response.data
