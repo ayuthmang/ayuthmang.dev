@@ -180,7 +180,10 @@ function MediumPost({ article }: { article: MediumArticle }) {
 
       <article
         lang={langAttribute(article.lang)}
-        className={proseClassName}
+        // Medium embeds (a YouTube player, say) come as an iframe with a fixed
+        // pixel width, wider than a phone: it made the whole page scroll
+        // sideways and pushed the menu button off screen.
+        className={`${proseClassName} [&_iframe]:max-w-full`}
         dangerouslySetInnerHTML={{ __html: article.html }}
       />
       <ReadNext slug={article.slug} />
