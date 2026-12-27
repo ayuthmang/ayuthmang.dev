@@ -32,10 +32,17 @@ function Article({
 }: ArticleProps) {
   const visibleCategories = categories.slice(0, MAX_TAGS)
   const hiddenCount = categories.length - visibleCategories.length
+  const titleId = React.useId()
+  const dateId = React.useId()
 
   return (
     <Link
       href={`/blog/${slug}`}
+      // The link wraps a whole <article>, and browsers then report its name
+      // as empty: a screen reader announced each card as a bare "link". Name
+      // it after the title, with the date as its description.
+      aria-labelledby={titleId}
+      aria-describedby={dateId}
       className={cn(
         'group -m-3 overflow-hidden rounded-lg p-3',
         'border border-transparent transition-all duration-300 ease-out',
@@ -60,12 +67,14 @@ function Article({
         </div>
         <div className="flex flex-col gap-1">
           <time
+            id={dateId}
             dateTime={toMachineDate(date)}
             className="text-muted-foreground text-sm"
           >
             {formatPostDate(date)}
           </time>
           <h3
+            id={titleId}
             lang={lang}
             className="group-hover:text-primary font-bold transition-colors duration-300"
           >

@@ -8,6 +8,10 @@ import type { Heading } from '@/lib/headings'
 import styles from './table-of-contents.module.css'
 import { Outline, OutlineFooter, OutlineHeader, ProgressRing, SPRING } from './outline'
 import { useScrollingUp } from './use-reading-state'
+import { useCloseAbove } from '@/hooks/use-close-above'
+
+/** Tailwind's `lg` breakpoint, where the sidebar outline takes over. */
+const DESKTOP_QUERY = '(min-width: 64rem)'
 import type { SectionPosition } from './table-of-contents.utils'
 
 type MobileOutlineProps = {
@@ -36,15 +40,20 @@ export function MobileOutline({
   // Scrolling while the sheet's scroll lock is active fights the browser, so
   // navigation is queued and run once the sheet has fully closed.
   const afterClose = React.useRef<(() => void) | null>(null)
+  // The sheet is hidden from `lg` up, so it must not stay open (and keep the
+  // page locked) when a rotated tablet or a resized window crosses that width.
+  useCloseAbove(DESKTOP_QUERY, open, setOpen)
 
   if (headings.length === 0) return null
 
   const percent = Math.round(progress * 100)
   const current = headings[section.index]?.text
 
-  // Out of the way while reading downwards; back when the reader scrolls up,
-  // reaches the end, or has only just started (so they know it exists).
-  const visible = open || (progress > 0 && (scrollingUp || progress >= 1 || progress < 0.03))
+  // Out of the way while reading downwards; back when the reader scrolls up
+  // or has only just started (so they know it exists). It does not come back
+  // at the end: there it sat on top of the footer links, which cannot be
+  // scrolled out from under it.
+  const visible = open || (progress > 0 && (scrollingUp || progress < 0.03))
 
   const closeThen = (action: () => void) => {
     afterClose.current = action

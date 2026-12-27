@@ -49,6 +49,32 @@ describe('computeReadingLine', () => {
     expect(computeReadingLine({ ...base, scrollY: 2200 })).toBe(3000)
   })
 
+  test('stays `offset` below the viewport top until the last screenful', () => {
+    // end = 2200, so the last screenful of scrolling starts at 1400. Halfway
+    // through the article the line used to sit 400px down the screen, and the
+    // outline marked sections the reader had not reached.
+    expect(computeReadingLine({ ...base, scrollY: 1200 })).toBe(1320)
+    expect(computeReadingLine({ ...base, scrollY: 1400 })).toBe(1520)
+  })
+
+  test('is pushed down steadily over the last screenful', () => {
+    // Halfway through it: half of the 680px between the offset and the bottom.
+    expect(computeReadingLine({ ...base, scrollY: 1800 })).toBe(1800 + 120 + 340)
+  })
+
+  test('spreads the push over the whole range of a short article', () => {
+    // 1000px tall on an 800px screen: only 200px of scrolling exists.
+    const short = { ...base, contentHeight: 1000 }
+    expect(computeReadingLine({ ...short, scrollY: 200 })).toBe(320)
+    expect(computeReadingLine({ ...short, scrollY: 400 })).toBe(1200)
+  })
+
+  test('covers an article that fits on one screen once it is reached', () => {
+    const tiny = { ...base, contentHeight: 500 }
+    expect(computeReadingLine({ ...tiny, scrollY: 0 })).toBe(120)
+    expect(computeReadingLine({ ...tiny, scrollY: 200 })).toBe(700)
+  })
+
   test('never moves backwards as the reader scrolls down', () => {
     let previous = -Infinity
     for (let scrollY = 0; scrollY <= 2400; scrollY += 50) {

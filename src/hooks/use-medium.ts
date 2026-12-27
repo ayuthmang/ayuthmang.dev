@@ -141,6 +141,15 @@ export async function getMediumPostBySlugSafe(username: string, slug: string) {
 }
 
 /**
+ * Like {@link getMediumPostBySlugSafe} but lets a feed failure throw. `null`
+ * then means one thing only: the feed loaded and has no such post. Callers
+ * that answer `null` with a 404 need that difference, because a 404 is cached.
+ */
+export async function getMediumPostBySlugStrict(username: string, slug: string) {
+  return findMediumItemBySlug(await loadMediumItems(username), slug)
+}
+
+/**
  * Finds a single Medium post by its slug.
  */
 export async function getMediumPostBySlug(username: string, slug: string) {

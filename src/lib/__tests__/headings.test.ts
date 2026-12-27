@@ -79,6 +79,38 @@ describe('extractHeadings ids match rehype-slug', () => {
       'setup-2',
     ])
   })
+
+  // The cases below pin parity with what rehype-slug renders; each was a
+  // table-of-contents link that pointed nowhere or showed raw Markdown.
+  test('Strips emphasis markers but keeps underscores inside words', () => {
+    expect(extractHeadings('## Using _emphasis_ and **bold** in snake_case_names')).toEqual([
+      {
+        depth: 2,
+        text: 'Using emphasis and bold in snake_case_names',
+        id: 'using-emphasis-and-bold-in-snake_case_names',
+      },
+    ])
+  })
+
+  test('Numbers a duplicate against an unlisted deeper heading', () => {
+    expect(extractHeadings('#### Setup\n## Setup')).toEqual([
+      { depth: 2, text: 'Setup', id: 'setup-1' },
+    ])
+  })
+
+  test('Decodes entities before building the id', () => {
+    expect(extractHeadings('## A &amp; B')).toEqual([{ depth: 2, text: 'A & B', id: 'a--b' }])
+  })
+
+  test('Drops closing hashes', () => {
+    expect(extractHeadings('## Closed ##')).toEqual([{ depth: 2, text: 'Closed', id: 'closed' }])
+  })
+
+  test('Ignores headings inside a ~~~ fence', () => {
+    expect(extractHeadings('~~~md\n## not a heading\n~~~\n## Real')).toEqual([
+      { depth: 2, text: 'Real', id: 'real' },
+    ])
+  })
 })
 
 describe('slugify', () => {

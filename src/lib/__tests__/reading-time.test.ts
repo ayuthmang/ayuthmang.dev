@@ -45,4 +45,26 @@ describe('estimateReadingTime', () => {
     const text = 'Here is some `inline code`'
     expect(estimateReadingTime(text)).toBe(1)
   })
+
+  test('Counts Thai words, which are written without spaces', () => {
+    // 8 words per sentence, 500 sentences: 4000 words. Splitting on spaces
+    // alone saw 500 "words" and called this a 3 minute read.
+    const text = 'ผมเขียนบล็อกเกี่ยวกับการพัฒนาเว็บไซต์ '.repeat(500)
+    const minutes = estimateReadingTime(text)
+
+    expect(minutes).toBeGreaterThanOrEqual(15)
+    expect(minutes).toBeLessThanOrEqual(25)
+  })
+
+  test('Counts mixed Thai and English', () => {
+    const text = 'ติดตั้ง GitKraken CLI แล้วใช้งานได้เลย '.repeat(100)
+
+    // Whitespace alone would give 400 words (2 minutes).
+    expect(estimateReadingTime(text)).toBeGreaterThanOrEqual(3)
+  })
+
+  test('Still counts an English word with punctuation as one word', () => {
+    const text = "don't well-known e.g. ".repeat(100)
+    expect(estimateReadingTime(text)).toBe(2)
+  })
 })
