@@ -27,6 +27,10 @@ describe('spriteToPaths', () => {
 })
 
 describe('spriteSize', () => {
+  test('switching to the side-eye does not resize the header link', () => {
+    expect(spriteSize(MASCOT_POSES.smug)).toEqual(spriteSize(MASCOT_POSES.gaze))
+  })
+
   test('reads the width from the first row and the height from the row count', () => {
     expect(spriteSize(['....', '....', '....'])).toEqual({
       width: 4,

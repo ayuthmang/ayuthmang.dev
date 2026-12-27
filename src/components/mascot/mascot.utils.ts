@@ -6,6 +6,8 @@
 export const MASCOT_PALETTE = {
   G: '#2aaf3d', // body
   M: '#cdeb9a', // belly
+  D: '#104723', // shading and eyelids
+  S: '#79a34e', // under-eye shadow
   K: '#0a0a0a', // pupils and mouth
   W: '#ffffff', // eyes
   P: '#f97f95', // tongue
@@ -35,6 +37,22 @@ export const MASCOT_POSES = {
     'GGGKKKKKKKKKKGGG',
     'GGGGGGGGGGGGGGGG',
     ...BODY,
+  ],
+  // A sideways glance and a one-pixel smirk, also used for the favicon.
+  smug: [
+    '..GGGG....GGGG..',
+    '.GMGGGG..GMGGGG.',
+    '.GDDDDGGGGDDDDG.',
+    '.DKKWWDGGDKKWWD.',
+    '.GWWWWGGGGWWWWG.',
+    '.GGSSGGGGGGSSGG.',
+    'GGGGGGGGGGGGKGGG',
+    'GGKKKKKKKKKKGGGG',
+    'GGGGGGDDDDGGGGGG',
+    '.GGGDMMMMMMDGGG.',
+    '.GGGMMMMMMMMGGG.',
+    'GGGDMMMMMMMMDGGG',
+    'GGG.GGG..GGG.GGG',
   ],
   happy: [
     '..GGGG....GGGG..',

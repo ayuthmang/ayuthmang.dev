@@ -34,8 +34,8 @@ export function MobileMenu({
             <Backdrop />
             <InnerWrapper>
               <Dialog.Close asChild>
-                <CloseButton>
-                  <Cross1Icon width={24} height={24} />
+                <CloseButton aria-label="Close menu">
+                  <Cross1Icon aria-hidden width={24} height={24} />
                 </CloseButton>
               </Dialog.Close>
               <Filler />
@@ -152,6 +152,7 @@ function NavLink({
     <NextLink
       href={href}
       onClick={onClick}
+      aria-current={isActive ? 'page' : undefined}
       className={clsx(
         "text-lg font-medium transition-colors duration-200",
         isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"

@@ -147,7 +147,7 @@ export function TechStack() {
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
       {TECH_CATEGORIES.map(({ category, techs }) => (
         <div key={category}>
-          <h4 className="mb-3 font-semibold">{category}</h4>
+          <h3 className="mb-3 font-semibold">{category}</h3>
           <ul className="flex flex-wrap gap-2">
             {techs.map((tech) => (
               <li key={tech.name}>

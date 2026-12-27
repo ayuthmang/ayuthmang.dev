@@ -6,9 +6,11 @@ import React from 'react'
 import MaxWidthWrapper from '@/components/max-width-wrapper'
 import Providers from './providers'
 import Konami from '@/components/konami'
+import { OPEN_GRAPH_BASE, SITE_NAME, SITE_URL } from '@/constants'
+import { fontVariables } from './fonts'
 import './globals.css'
 
-const siteUrl = 'https://ayuthmang-dev.vercel.app'
+const siteUrl = SITE_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -33,19 +35,18 @@ export const metadata: Metadata = {
   authors: [{ name: 'Ayuth Mangmesap', url: siteUrl }],
   creator: 'Ayuth Mangmesap',
   openGraph: {
+    ...OPEN_GRAPH_BASE,
     type: 'website',
-    locale: 'en_US',
     url: siteUrl,
-    siteName: 'Ayuth Mangmesap',
-    title: 'Ayuth Mangmesap',
+    title: SITE_NAME,
     description:
       'Senior software engineer building APIs and web platforms with Kotlin, Spring Boot, React, and TypeScript. Writing about web development and open source.',
   },
+  // No title or description here on purpose: set at this level they would
+  // replace every page's own, and each share card would read like the home
+  // page. Left out, Next.js fills them from the page being shared.
   twitter: {
     card: 'summary_large_image',
-    title: 'Ayuth Mangmesap',
-    description:
-      'Senior software engineer building APIs and web platforms with Kotlin, Spring Boot, React, and TypeScript. Writing about web development and open source.',
     creator: '@ayuthmang',
   },
   robots: {
@@ -67,7 +68,7 @@ export type RootLayoutProps = {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
       <head>
         {/*
           Advertised here rather than via `metadata.alternates.types`: Next.js
@@ -82,10 +83,20 @@ export default function RootLayout({ children }: RootLayoutProps) {
         />
       </head>
       <body suppressHydrationWarning={true}>
+        <a
+          href="#main-content"
+          className="sr-only focus:bg-background focus:text-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-md"
+        >
+          Skip to content
+        </a>
         <Konami />
         <Providers>
           <Header />
-          <MaxWidthWrapper>{children}</MaxWidthWrapper>
+          <MaxWidthWrapper>
+            <main id="main-content" tabIndex={-1} className="outline-none">
+              {children}
+            </main>
+          </MaxWidthWrapper>
           <Footer />
         </Providers>
         <Analytics />

@@ -1,38 +1,32 @@
-import Article, { type ArticleProps } from '@/components/article'
+import Article from '@/components/article'
 import React from 'react'
-import { getMediumItemsSafe, slugFromLink } from '@/hooks/use-medium'
-import { getAllPosts } from '@/lib/posts'
+import { getBlogPosts, langAttribute } from '@/lib/blog'
 
-const MEDIUM_USERNAME = '@ayuthmang'
 const FALLBACK_COVER = '/images/post-placeholder.svg'
 
-export async function ArticleGrid() {
-  // Local MDX posts, adapted to the Medium-shaped `Article` props.
-  const localArticles: ArticleProps[] = getAllPosts().map((post) => ({
-    guid: `local-${post.slug}`,
-    title: post.title,
-    description: post.description ?? '',
-    categories: post.tags,
-    thumbnail: post.coverImage ?? FALLBACK_COVER,
-    slug: post.slug,
-  }))
+export type ArticleGridProps = {
+  /** Show only the newest `limit` posts. Omit to show all of them. */
+  limit?: number
+}
 
-  const mediumItems = await getMediumItemsSafe(MEDIUM_USERNAME)
-  const mediumArticles: ArticleProps[] = mediumItems.map((post) => ({
-    guid: post.guid,
-    title: post.title,
-    description: post.description,
-    categories: post.categories,
-    thumbnail: post.thumbnail,
-    slug: slugFromLink(post.link),
-  }))
-
-  const articles = [...localArticles, ...mediumArticles]
+export async function ArticleGrid({ limit }: ArticleGridProps) {
+  const posts = await getBlogPosts()
+  const visiblePosts = limit === undefined ? posts : posts.slice(0, limit)
 
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(275px,1fr))] gap-4 lg:gap-6">
-      {articles.map((article) => (
-        <Article key={article.guid} {...article} />
+      {visiblePosts.map((post, index) => (
+        <Article
+          key={`${post.source}-${post.slug}`}
+          slug={post.slug}
+          title={post.title}
+          date={post.date}
+          categories={post.tags}
+          thumbnail={post.cover ?? FALLBACK_COVER}
+          lang={langAttribute(post.lang)}
+          // The first cover is the largest thing above the fold.
+          preload={index === 0}
+        />
       ))}
     </div>
   )

@@ -2,18 +2,37 @@ import React from 'react'
 import Link from 'next/link'
 import { cn } from '@/utils'
 import { Badge } from '@/components/ui/badge'
+import { formatPostDate, toMachineDate } from '@/lib/dates'
 import Image from 'next/image'
 
+/** Cards stay compact: a few tags, then a count of the rest. */
+const MAX_TAGS = 3
+
 export type ArticleProps = {
-  guid: string
+  slug: string
   title: string
-  description: string
+  /** As published, e.g. "2026-07-25" or "2026-06-16 21:13:29". */
+  date: string
   categories: string[]
   thumbnail: string
-  slug: string
+  /** Language of the title, when it is not the page's. */
+  lang?: string
+  /** Load the cover eagerly; for the first card on the page. */
+  preload?: boolean
 }
 
-function Article({ guid, title, categories, thumbnail, slug }: ArticleProps) {
+function Article({
+  slug,
+  title,
+  date,
+  categories,
+  thumbnail,
+  lang,
+  preload = false,
+}: ArticleProps) {
+  const visibleCategories = categories.slice(0, MAX_TAGS)
+  const hiddenCount = categories.length - visibleCategories.length
+
   return (
     <Link
       href={`/blog/${slug}`}
@@ -26,6 +45,7 @@ function Article({ guid, title, categories, thumbnail, slug }: ArticleProps) {
     >
       <article className="flex flex-col gap-3">
         <div className="relative aspect-video w-full overflow-hidden rounded-2xl">
+          {/* Decorative: the title right below already names the post. */}
           <Image
             className={cn(
               'inline h-full w-full object-cover transition-all duration-500 ease-in-out',
@@ -34,17 +54,39 @@ function Article({ guid, title, categories, thumbnail, slug }: ArticleProps) {
             src={thumbnail}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 340px"
-            alt="Article's cover image"
+            alt=""
+            preload={preload}
           />
         </div>
-        <h3 className="group-hover:text-primary font-bold transition-colors duration-300">
-          {title}
-        </h3>
-        <div className="flex gap-2 overflow-hidden overflow-x-auto text-ellipsis">
-          {categories.map((category) => (
-            <Badge key={`${guid}-${category}`}>{category}</Badge>
-          ))}
+        <div className="flex flex-col gap-1">
+          <time
+            dateTime={toMachineDate(date)}
+            className="text-muted-foreground text-sm"
+          >
+            {formatPostDate(date)}
+          </time>
+          <h3
+            lang={lang}
+            className="group-hover:text-primary font-bold transition-colors duration-300"
+          >
+            {title}
+          </h3>
         </div>
+        {visibleCategories.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {visibleCategories.map((category) => (
+              <Badge key={`${slug}-${category}`} variant="secondary">
+                {category}
+              </Badge>
+            ))}
+            {hiddenCount > 0 ? (
+              <span className="text-muted-foreground text-xs">
+                +{hiddenCount}
+                <span className="sr-only"> more</span>
+              </span>
+            ) : null}
+          </div>
+        ) : null}
       </article>
     </Link>
   )

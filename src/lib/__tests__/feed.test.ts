@@ -1,4 +1,4 @@
-import { describe, test, expect } from 'vitest'
+import { afterEach, describe, test, expect, vi } from 'vitest'
 import { buildRssFeed, escapeXml, stripHtml, type FeedItem } from '../feed'
 
 const RFC_822 = /^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4}/
@@ -211,3 +211,44 @@ describe('buildRssFeed', () => {
     expect(xml).not.toMatch(/&(?!amp;|lt;|gt;|quot;|apos;)/)
   })
 })
+
+describe('buildRssFeed dates', () => {
+  const originalTimeZone = process.env.TZ
+
+  afterEach(() => {
+    if (originalTimeZone === undefined) delete process.env.TZ
+    else process.env.TZ = originalTimeZone
+    vi.resetModules()
+  })
+
+  test('Reads a Medium timestamp as UTC wherever the feed is built', async () => {
+    for (const zone of ['America/New_York', 'Asia/Bangkok']) {
+      process.env.TZ = zone
+      vi.resetModules()
+      const feed = await import('../feed')
+
+      const xml = feed.buildRssFeed({
+        ...baseOptions,
+        items: [
+          {
+            title: 'From Medium',
+            url: 'https://ayuthmang-dev.vercel.app/blog/d252c9ee2d5b',
+            date: '2026-06-16 21:13:29',
+          },
+          {
+            title: 'Local',
+            url: 'https://ayuthmang-dev.vercel.app/blog/local',
+            date: '2026-11-13',
+          },
+        ],
+      })
+
+      expect(xml).toContain('<pubDate>Tue, 16 Jun 2026 21:13:29 GMT</pubDate>')
+      expect(xml).toContain('<pubDate>Fri, 13 Nov 2026 00:00:00 GMT</pubDate>')
+      expect(xml).toContain(
+        '<lastBuildDate>Fri, 13 Nov 2026 00:00:00 GMT</lastBuildDate>',
+      )
+    }
+  })
+})
+

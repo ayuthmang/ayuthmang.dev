@@ -1,13 +1,13 @@
 import { ImageResponse } from 'next/og'
- 
-export const runtime = 'edge'
-export const alt = 'Ayuth Mangmesap - Full-Stack Developer'
+import { DEFAULT_OG_IMAGE, SITE_HOST } from '@/constants'
+
+export const alt = DEFAULT_OG_IMAGE.alt
 export const size = {
-  width: 1200,
-  height: 630,
+  width: DEFAULT_OG_IMAGE.width,
+  height: DEFAULT_OG_IMAGE.height,
 }
 export const contentType = 'image/png'
- 
+
 export default async function Image() {
   return new ImageResponse(
     (
@@ -32,20 +32,24 @@ export default async function Image() {
             background: 'rgba(255, 255, 255, 0.03)',
             border: '2px solid rgba(255, 255, 255, 0.05)',
             borderRadius: '32px',
-            padding: '80px',
+            padding: '60px',
             width: '100%',
             height: '100%',
             boxShadow: '0 30px 60px rgba(0, 0, 0, 0.4)',
           }}
         >
+          {/* Sized to fit on one line: at 96px the name wrapped and the
+              tagline was drawn on top of its second line. */}
           <div
             style={{
               display: 'flex',
-              fontSize: '96px',
+              flexShrink: 0,
+              fontSize: '80px',
               fontWeight: 800,
               color: '#f8fafc',
-              marginBottom: '32px',
-              letterSpacing: '-4px',
+              marginBottom: '28px',
+              letterSpacing: '-3px',
+              whiteSpace: 'nowrap',
               textShadow: '0 2px 20px rgba(0,0,0,0.5)',
             }}
           >
@@ -54,23 +58,25 @@ export default async function Image() {
           <div
             style={{
               display: 'flex',
-              fontSize: '42px',
+              flexShrink: 0,
+              fontSize: '40px',
               fontWeight: 500,
               color: '#94a3b8',
               textAlign: 'center',
               lineHeight: 1.4,
-              maxWidth: '85%',
+              maxWidth: '90%',
               textShadow: '0 2px 10px rgba(0,0,0,0.5)',
             }}
           >
-            Full-Stack Developer specializing in React, Next.js, and Node.js
+            Senior software engineer building APIs and web platforms
           </div>
           <div
             style={{
               display: 'flex',
+              flexShrink: 0,
               alignItems: 'center',
               gap: '24px',
-              marginTop: '64px',
+              marginTop: '48px',
             }}
           >
             <div
@@ -83,7 +89,7 @@ export default async function Image() {
                 textTransform: 'uppercase',
               }}
             >
-              ayuthmang.dev
+              {SITE_HOST}
             </div>
           </div>
         </div>
