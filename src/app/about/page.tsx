@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
 import { BentoGrid, BentoCard } from '@/components/bento-grid'
-import { MascotBuddy } from '@/components/mascot'
+import { Mascot3D } from '@/components/mascot'
 import { PlaygroundCard } from '@/components/playground-card'
 import { TechStack } from '@/components/tech-stack'
 import { OPEN_GRAPH_BASE, PROFILE_LINKS, absoluteUrl } from '@/constants'
@@ -139,8 +139,7 @@ function AboutPage() {
             <li className="flex items-start">
               <span className="mr-3 text-lg">🚀</span>
               <span>
-                GitKraken Ambassador, sharing developer tools with the
-                community
+                GitKraken Ambassador, sharing developer tools with the community
               </span>
             </li>
           </ul>
@@ -228,7 +227,7 @@ function AboutPage() {
           <div className="mt-auto flex flex-wrap gap-3">
             <Button
               asChild
-              className="bg-linear-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 hover:-translate-y-0.5 transition-transform"
+              className="bg-linear-to-r from-blue-600 to-indigo-600 text-white transition-transform hover:-translate-y-0.5 hover:from-blue-700 hover:to-indigo-700"
             >
               <a href="mailto:ayuth.mang@gmail.com">
                 <EnvelopeClosedIcon aria-hidden />
@@ -237,7 +236,7 @@ function AboutPage() {
             </Button>
             <Button
               asChild
-              className="bg-blue-600 text-white hover:bg-blue-700 hover:-translate-y-0.5 transition-transform"
+              className="bg-blue-600 text-white transition-transform hover:-translate-y-0.5 hover:bg-blue-700"
             >
               <a href={PROFILE_LINKS.LINKEDIN} target="_blank" rel="noreferrer">
                 <LinkedInLogoIcon aria-hidden />
@@ -246,7 +245,7 @@ function AboutPage() {
             </Button>
             <Button
               asChild
-              className="bg-gray-800 text-white hover:bg-gray-900 dark:bg-gray-200 dark:text-black dark:hover:bg-gray-300 hover:-translate-y-0.5 transition-transform"
+              className="bg-gray-800 text-white transition-transform hover:-translate-y-0.5 hover:bg-gray-900 dark:bg-gray-200 dark:text-black dark:hover:bg-gray-300"
             >
               <a href={PROFILE_LINKS.GITHUB} target="_blank" rel="noreferrer">
                 <GitHubLogoIcon aria-hidden />
@@ -259,21 +258,21 @@ function AboutPage() {
         {/* Kala — the site mascot */}
         <BentoCard title="🐸 Meet Kala" className="md:col-span-3">
           <div className="flex flex-1 flex-col items-center gap-6 sm:flex-row sm:gap-8">
-            <MascotBuddy size={96} className="shrink-0" />
+            <Mascot3D size={176} className="shrink-0" />
             <div>
               <p className="text-base leading-relaxed">
                 Kala (<span lang="th">กะลา</span>) is the little frog you see
-                around this site. His name means &ldquo;coconut shell&rdquo;.
-                In Thai, a frog in a coconut shell (
-                <span lang="th">กบในกะลา</span>) is someone who believes their
-                small shell is the whole world.
+                around this site. His name means &ldquo;coconut shell&rdquo;. In
+                Thai, a frog in a coconut shell (<span lang="th">กบในกะลา</span>
+                ) is someone who believes their small shell is the whole world.
               </p>
               <p className="mt-4 text-base leading-relaxed">
                 Kala climbed out to see what else is out there, and that is why
                 I write this blog. He also guards the 404 page.
               </p>
               <p className="mt-4 text-sm text-gray-600 dark:text-gray-400">
-                Psst: he is watching your cursor. Click or tap him to say hi.
+                Psst: he is watching your cursor. Drag him to spin him round,
+                and click or tap him to say hi.
               </p>
             </div>
           </div>
@@ -335,7 +334,7 @@ function ExperienceItem({
       <span
         aria-hidden
         className={cn(
-          'absolute top-1.5 -left-[23px] md:-left-[31px] size-3 rounded-full ring-4 ring-white dark:ring-gray-900',
+          'absolute top-1.5 -left-[23px] size-3 rounded-full ring-4 ring-white md:-left-[31px] dark:ring-gray-900',
           isCurrent
             ? 'bg-blue-500 shadow-md shadow-blue-500/50'
             : 'bg-gray-300 dark:bg-gray-700',
