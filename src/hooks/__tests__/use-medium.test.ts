@@ -10,6 +10,7 @@ import {
   getMediumItemsSafe,
   getMediumPostBySlug,
   getMediumPostBySlugSafe,
+  mediumFeedUrl,
 } from '../use-medium'
 import type { RssToJsonMediumResponse } from '../use-medium.types'
 
@@ -485,3 +486,29 @@ describe('findMediumItemBySlug', () => {
   })
 })
 
+
+describe('mediumFeedUrl', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  test('uses the rss2json API by default', () => {
+    vi.stubEnv('MEDIUM_FEED_URL', '')
+
+    expect(mediumFeedUrl('@someone')).toBe(
+      'https://api.rss2json.com/v1/api.json?rss_url=https://medium.com/feed/@someone',
+    )
+  })
+
+  test('uses MEDIUM_FEED_URL when it is set', () => {
+    vi.stubEnv('MEDIUM_FEED_URL', 'http://127.0.0.1:4010/feed')
+
+    expect(mediumFeedUrl('@someone')).toBe('http://127.0.0.1:4010/feed')
+  })
+
+  test('fills {username} into MEDIUM_FEED_URL', () => {
+    vi.stubEnv('MEDIUM_FEED_URL', 'http://127.0.0.1:4010/feed/{username}')
+
+    expect(mediumFeedUrl('@someone')).toBe('http://127.0.0.1:4010/feed/@someone')
+  })
+})
