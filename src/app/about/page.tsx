@@ -11,7 +11,6 @@ import {
 import { Button } from '@/components/ui/button'
 import { BentoGrid, BentoCard } from '@/components/bento-grid'
 import { MascotBuddy } from '@/components/mascot'
-import { PlaygroundCard } from '@/components/playground-card'
 import { TechStack } from '@/components/tech-stack'
 import { OPEN_GRAPH_BASE, PROFILE_LINKS, absoluteUrl } from '@/constants'
 import { cn } from '@/utils'
@@ -283,11 +282,6 @@ function AboutPage() {
               </p>
             </div>
           </div>
-        </BentoCard>
-
-        {/* Playground — interactive frontend toys */}
-        <BentoCard title="🎮 Playground" className="md:col-span-3">
-          <PlaygroundCard />
         </BentoCard>
       </BentoGrid>
     </div>
