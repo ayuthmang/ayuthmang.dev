@@ -58,4 +58,59 @@ function TooltipContent({
   )
 }
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider }
+const TapTooltipContext = React.createContext<(() => void) | null>(null)
+
+/**
+ * A tooltip that also opens on a tap. A plain tooltip opens on hover and on
+ * keyboard focus only, so on a touch screen its content can never be seen.
+ * Use with `TapTooltipTrigger`; it closes on a tap elsewhere, Escape or blur.
+ */
+function TapTooltip({
+  ...props
+}: Omit<React.ComponentProps<typeof TooltipPrimitive.Root>, "open" | "onOpenChange">) {
+  const [open, setOpen] = React.useState(false)
+  const show = React.useCallback(() => setOpen(true), [])
+
+  return (
+    <TapTooltipContext.Provider value={show}>
+      <TooltipProvider>
+        <TooltipPrimitive.Root
+          data-slot="tooltip"
+          open={open}
+          onOpenChange={setOpen}
+          {...props}
+        />
+      </TooltipProvider>
+    </TapTooltipContext.Provider>
+  )
+}
+
+function TapTooltipTrigger({
+  onClick,
+  ...props
+}: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
+  const show = React.useContext(TapTooltipContext)
+
+  return (
+    <TooltipPrimitive.Trigger
+      data-slot="tooltip-trigger"
+      onClick={(event) => {
+        onClick?.(event)
+        // The primitive closes the tooltip on click, which is all a tap is.
+        // Preventing default skips that; then open it.
+        event.preventDefault()
+        show?.()
+      }}
+      {...props}
+    />
+  )
+}
+
+export {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipProvider,
+  TapTooltip,
+  TapTooltipTrigger,
+}

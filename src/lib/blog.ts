@@ -9,6 +9,7 @@ import { MEDIUM_USERNAME } from '../constants/site.constants'
 import {
   getMediumItemsSafe,
   getMediumPostBySlugSafe,
+  getMediumPostBySlugStrict,
 } from '../hooks/use-medium'
 import type { Item } from '../hooks/use-medium.types'
 import { byNewestFirst } from './dates'
@@ -16,6 +17,7 @@ import {
   buildExcerpt,
   cleanTitle,
   detectLang,
+  restoreTruncatedTitle,
   slugFromLink,
   stripDuplicateTitleHeading,
   stripTrackingPixels,
@@ -66,10 +68,8 @@ function localToBlogPost(post: Post): BlogPost {
 type CleanedItem = { title: string; body: string }
 
 function cleanItem(item: Item): CleanedItem {
-  return {
-    title: cleanTitle(item.title),
-    body: stripTrackingPixels(item.content),
-  }
+  const body = stripTrackingPixels(item.content)
+  return { title: restoreTruncatedTitle(cleanTitle(item.title), body), body }
 }
 
 function mediumToBlogPost(item: Item, { title, body }: CleanedItem): BlogPost {
@@ -131,6 +131,17 @@ export function nextBlogPost(posts: BlogPost[], slug: string): BlogPost | undefi
  */
 export async function getMediumArticle(slug: string): Promise<MediumArticle | null> {
   const item = await getMediumPostBySlugSafe(MEDIUM_USERNAME, slug)
+  return item ? toMediumArticle(item) : null
+}
+
+/**
+ * The same, but throws when the feed cannot be reached, so `null` only ever
+ * means "the feed has no such post". The post page uses this: answering a
+ * feed hiccup with `notFound()` got that 404 cached, and a real article then
+ * stayed "not found" long after the feed was back.
+ */
+export async function getMediumArticleOrThrow(slug: string): Promise<MediumArticle | null> {
+  const item = await getMediumPostBySlugStrict(MEDIUM_USERNAME, slug)
   return item ? toMediumArticle(item) : null
 }
 

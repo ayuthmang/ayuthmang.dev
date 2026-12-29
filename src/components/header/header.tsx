@@ -34,7 +34,7 @@ export function Header() {
         <MobileNav>
           <MobileMenu
             isOpen={showMobileMenu}
-            onOpenChange={(open) => setShowMobileMenu(open)}
+            onOpenChange={setShowMobileMenu}
           >
             <UnstyledButton>
               <VisuallyHidden>Open menu</VisuallyHidden>
@@ -229,7 +229,7 @@ function DesktopSocials() {
   }
 
   const handleBlur = (e: React.FocusEvent) => {
-    if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node)) {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
       handleLeave()
     }
   }

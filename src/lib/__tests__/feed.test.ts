@@ -30,6 +30,16 @@ describe('escapeXml', () => {
   test('Leaves plain text untouched', () => {
     expect(escapeXml('plain text')).toBe('plain text')
   })
+
+  test('Drops control characters that XML 1.0 forbids', () => {
+    // One of these anywhere made the whole feed fail to parse.
+    expect(escapeXml('a\u0008b\u0000c\u001fd\uffffe')).toBe('abcde')
+  })
+
+  test('Keeps tabs, line breaks, Thai and emoji', () => {
+    const text = 'สวัสดี\tworld\r\n🔥'
+    expect(escapeXml(text)).toBe(text)
+  })
 })
 
 describe('stripHtml', () => {

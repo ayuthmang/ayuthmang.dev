@@ -177,6 +177,33 @@ export function stripDuplicateTitleHeading(html: string, title: string): string 
   return html.slice(match[0].length)
 }
 
+/** Too short a stub could match an unrelated heading by accident. */
+const MIN_TRUNCATED_TITLE_LENGTH = 20
+
+/**
+ * Medium cuts a long title short in its feed and ends it with "…", while the
+ * article still opens with a heading carrying the title in full. Returns that
+ * full title when the heading clearly continues the cut one; otherwise the
+ * title as given.
+ *
+ * Besides showing the whole title, this lets `stripDuplicateTitleHeading`
+ * recognise the heading: against the cut title it did not, and the page
+ * showed the title twice.
+ */
+export function restoreTruncatedTitle(title: string, html: string): string {
+  const cut = /^([\s\S]*?)\s*(?:…|\.{3})$/.exec(title)
+  if (!cut) return title
+
+  const stub = normalizeForComparison(cut[1])
+  if (Array.from(stub).length < MIN_TRUNCATED_TITLE_LENGTH) return title
+
+  const match = LEADING_HEADING.exec(html)
+  if (!match) return title
+
+  const heading = fragmentToText(match[2])
+  return normalizeForComparison(heading).startsWith(stub) ? heading : title
+}
+
 /** Blocks whose text never belongs in a summary. */
 const NON_PROSE_BLOCKS =
   /<(figure|figcaption|pre|script|style|iframe|svg|table|blockquote|ul|ol|h[1-6])\b[^>]*>[\s\S]*?<\/\1\s*>/gi

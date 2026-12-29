@@ -9,6 +9,10 @@ import { ModeToggle } from '../mode-toggle'
 import NextLink from 'next/link'
 import { usePathname } from 'next/navigation'
 import { GitHubIcon, MediumIcon, DevIcon } from '../header/header'
+import { useCloseAbove } from '@/hooks/use-close-above'
+
+/** Tailwind's `md` breakpoint, where the desktop navigation takes over. */
+const DESKTOP_QUERY = '(min-width: 48rem)'
 
 export type MobileMenuProps = {
   isOpen?: boolean
@@ -21,13 +25,15 @@ export function MobileMenu({
   onOpenChange,
   children,
 }: MobileMenuProps) {
+  // The menu button is hidden from `md` up, so the drawer must not stay open
+  // over the desktop layout when the window grows past that width.
+  useCloseAbove(DESKTOP_QUERY, isOpen, onOpenChange)
+
   return (
     <Dialog.Root open={isOpen} onOpenChange={onOpenChange}>
       <Dialog.Trigger asChild>{children}</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-(--color-backdrop) opacity-25 backdrop-blur-sm">
-          {children}
-        </Dialog.Overlay>
+        <Dialog.Overlay className="fixed inset-0 bg-(--color-backdrop) opacity-25 backdrop-blur-sm" />
         <div className="fixed inset-0 z-50 flex justify-end bg-(--color-backdrop)">
           <Content>
             <Dialog.Title className="sr-only">Mobile Menu</Dialog.Title>

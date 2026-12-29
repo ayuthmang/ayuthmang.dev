@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import React from 'react'
 import styles from './page.module.css'
 import {
+  TapTooltip,
+  TapTooltipTrigger,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -9,7 +11,6 @@ import {
 import { Button } from '@/components/ui/button'
 import { BentoGrid, BentoCard } from '@/components/bento-grid'
 import { Mascot3D } from '@/components/mascot'
-import { PlaygroundCard } from '@/components/playground-card'
 import { TechStack } from '@/components/tech-stack'
 import { OPEN_GRAPH_BASE, PROFILE_LINKS, absoluteUrl } from '@/constants'
 import { cn } from '@/utils'
@@ -71,13 +72,17 @@ function AboutPage() {
           </p>
           <p className="mt-4 text-base leading-relaxed">
             Beyond code, I enjoy{' '}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="relative cursor-pointer font-semibold">
+            <TapTooltip>
+              <TapTooltipTrigger asChild>
+                {/* A button, so the tooltip also opens from the keyboard and on a tap. */}
+                <button
+                  type="button"
+                  className="relative cursor-pointer rounded-sm font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
                   exploring vulnerabilities
                   <span className="absolute bottom-0 left-0 -z-10 h-[6px] w-full translate-y-[2px] bg-yellow-300/60"></span>
-                </span>
-              </TooltipTrigger>
+                </button>
+              </TapTooltipTrigger>
               <TooltipContent className="flex flex-col items-center p-4">
                 <Image
                   src="https://media.tenor.com/G5YA-Jm1pG4AAAAi/peeposhy-pepe-the-frog.gif"
@@ -88,7 +93,7 @@ function AboutPage() {
                   className="rounded-md"
                 />
               </TooltipContent>
-            </Tooltip>
+            </TapTooltip>
             , contributing to open source, and writing about what I learn on{' '}
             <a
               href="https://medium.com/@ayuthmang"
@@ -276,11 +281,6 @@ function AboutPage() {
               </p>
             </div>
           </div>
-        </BentoCard>
-
-        {/* Playground — interactive frontend toys */}
-        <BentoCard title="🎮 Playground" className="md:col-span-3">
-          <PlaygroundCard />
         </BentoCard>
       </BentoGrid>
     </div>

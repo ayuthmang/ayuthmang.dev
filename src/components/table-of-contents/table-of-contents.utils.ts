@@ -32,14 +32,29 @@ export function computeReadingProgress({
  * Document y-coordinate of the "reading line": the point the reader is
  * considered to be at.
  *
- * It sits `offset` px below the viewport top, but is pushed down as the
- * reader approaches the end so it reaches the article's last pixel exactly
+ * It sits `offset` px below the viewport top. Over the last screenful of
+ * scrolling it is pushed down, so it reaches the article's last pixel exactly
  * at 100%. Without that push, short final sections never become current.
+ *
+ * The push is limited to that last screenful on purpose. Applied across the
+ * whole article it moved the line to the middle of the screen by the halfway
+ * point, and the outline marked sections the reader had not reached yet.
  */
 export function computeReadingLine(input: ProgressInput & { offset: number }): number {
-  const progress = computeReadingProgress(input)
-  const sweep = input.contentTop + progress * input.contentHeight
-  return Math.max(input.scrollY + input.offset, sweep)
+  const { scrollY, viewportHeight, contentTop, contentHeight, offset } = input
+  const line = scrollY + offset
+
+  const end = contentTop + contentHeight - viewportHeight
+  // An article that fits on one screen has no scrolling to spread the push over.
+  if (end <= contentTop) {
+    return scrollY >= contentTop ? Math.max(line, contentTop + contentHeight) : line
+  }
+
+  // The last screenful, or the whole scroll range when that is shorter.
+  const span = Math.min(viewportHeight, end - contentTop)
+  const remaining = clamp(end - scrollY, 0, span)
+  const push = 1 - remaining / span
+  return line + push * Math.max(0, viewportHeight - offset)
 }
 
 export type SectionPosition = {
