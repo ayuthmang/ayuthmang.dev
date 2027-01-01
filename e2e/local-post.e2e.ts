@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, hasFloatingOutline, POSTS, test } from './test'
+import { expect, hasFloatingOutline, OUTLINE_BREAKPOINT, POSTS, test } from './test'
 
 const url = `/blog/${POSTS.local.slug}`
 
@@ -101,6 +101,59 @@ test.describe('local post', () => {
     // The page scrolls again once the sheet has let go of it.
     await page.evaluate(() => window.scrollTo(0, 1200))
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000)
+  })
+
+  test('the outline sheet closes when the screen grows wide enough for the sidebar', async ({
+    page,
+  }) => {
+    test.skip(!hasFloatingOutline(page), 'Wide screens show the outline in a sidebar')
+
+    await page.goto(url)
+    await page.evaluate(() => window.scrollTo(0, 900))
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(800)
+    await page.evaluate(() => window.scrollTo(0, 500))
+    await page.getByRole('button', { name: /^Table of contents/ }).click()
+    const sheet = page.getByRole('dialog', { name: 'On this page' })
+    await expect(sheet).toBeVisible()
+
+    const { height } = page.viewportSize()!
+    await page.setViewportSize({ width: OUTLINE_BREAKPOINT + 176, height })
+
+    await expect(sheet).toBeHidden()
+    await expect(page.getByRole('complementary', { name: 'Article outline' })).toBeVisible()
+    await page.evaluate(() => window.scrollTo(0, 1500))
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000)
+  })
+
+  test('at the end of a post nothing covers the footer links', async ({ page }) => {
+    await page.goto(url)
+
+    // Read to the very end, the way a reader does: downwards.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            window.scrollY + window.innerHeight >=
+            document.documentElement.scrollHeight - 2,
+        ),
+      )
+      .toBe(true)
+
+    // The floating outline stays away here; it used to sit on these links.
+    if (hasFloatingOutline(page)) {
+      await expect(
+        page.getByRole('button', { name: /^Table of contents/, includeHidden: true }),
+      ).not.toBeInViewport()
+    }
+
+    const footer = page.getByRole('navigation', { name: 'Footer' })
+    for (const name of ['Blog', 'About', 'RSS', 'GitHub', 'Medium', 'DEV', 'LinkedIn']) {
+      const link = footer.getByRole('link', { name })
+      await expect(link).toBeInViewport()
+      // A trial click fails if anything else would receive the tap.
+      await link.click({ trial: true })
+    }
   })
 
   test('a draft has no page', async ({ page }) => {

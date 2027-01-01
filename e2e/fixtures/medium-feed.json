@@ -40,6 +40,20 @@
         "thai",
         "testing"
       ]
+    },
+    {
+      "title": "A made-up article whose very long title Medium cuts short in its feed…",
+      "pubDate": "2026-08-01 10:30:00",
+      "link": "https://medium.com/@ayuthmang/a-made-up-article-whose-very-long-title-c3d4e5f6a1b2?source=rss-000000000000------2",
+      "guid": "https://medium.com/p/c3d4e5f6a1b2",
+      "author": "Ayuth Mangmesap",
+      "thumbnail": "",
+      "description": "<h3>A made-up article whose very long title Medium cuts short in its feed every single time</h3><p>Medium ends a long title with an ellipsis in its feed. The site restores the full title from the opening heading of the article.</p><iframe src=\"https://www.youtube.com/embed/made-up-video?feature=oembed\" width=\"854\" height=\"480\" frameborder=\"0\" scrolling=\"no\"></iframe><p>The embedded player above is wider than a phone screen and has to shrink to fit.</p>",
+      "content": "<h3>A made-up article whose very long title Medium cuts short in its feed every single time</h3><p>Medium ends a long title with an ellipsis in its feed. The site restores the full title from the opening heading of the article.</p><iframe src=\"https://www.youtube.com/embed/made-up-video?feature=oembed\" width=\"854\" height=\"480\" frameborder=\"0\" scrolling=\"no\"></iframe><p>The embedded player above is wider than a phone screen and has to shrink to fit.</p><img src=\"https://medium.com/_/stat?event=post.clientViewed&referrerSource=full_rss&postId=c3d4e5f6a1b2\" width=\"1\" height=\"1\" alt=\"\">",
+      "enclosure": {},
+      "categories": [
+        "testing"
+      ]
     }
   ]
 }

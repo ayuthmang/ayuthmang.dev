@@ -41,6 +41,13 @@ test.describe('blog list', () => {
     await expect(title).toHaveAttribute('lang', 'th')
   })
 
+  test('shows in full a title that Medium cut short', async ({ page }) => {
+    await expect(
+      page.getByRole('heading', { level: 2, name: POSTS.mediumLongTitle.title }),
+    ).toBeVisible()
+    await expect(page.getByText(POSTS.mediumLongTitle.cutTitle)).toHaveCount(0)
+  })
+
   test('a title opens the post', async ({ page }) => {
     await page.getByRole('link', { name: POSTS.local.title }).click()
 
