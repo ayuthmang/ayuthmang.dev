@@ -1,8 +1,25 @@
 import { expect, test } from './test'
 
 test.describe('about page', () => {
-  test.beforeEach(async ({ page }) => {
+  test.beforeEach(async ({ page, pageErrors }) => {
     await page.goto('/about')
+    expect(pageErrors).toEqual([])
+  })
+
+  test('Kala says hi when clicked', async ({ page, pageErrors }) => {
+    const kala = page.getByRole('button', { name: 'Say hi to Kala' })
+    await kala.scrollIntoViewIfNeeded()
+    await expect(kala).toBeVisible()
+
+    // Clicked once the page is interactive, he answers within a moment.
+    await expect(async () => {
+      await kala.click()
+      await expect(page.getByText('Hi!', { exact: true })).toBeVisible({
+        timeout: 1000,
+      })
+    }).toPass()
+
+    expect(pageErrors).toEqual([])
   })
 
   test('the "exploring vulnerabilities" note opens on a tap or click', async ({

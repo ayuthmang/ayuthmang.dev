@@ -1,4 +1,6 @@
 export * from './mascot'
+export * from './mascot-3d'
+export * from './mascot-3d.model'
 export * from './mascot-buddy'
 export * from './mascot-gaze'
 export * from './mascot.utils'
