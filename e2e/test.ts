@@ -16,6 +16,13 @@ export const POSTS = {
     longSlug: 'a-made-up-article-for-the-end-to-end-tests-a1b2c3d4e5f6',
     title: 'A made-up article for the end-to-end tests',
   },
+  /** Its feed title is cut short with "…"; its body embeds a wide player. */
+  mediumLongTitle: {
+    slug: 'c3d4e5f6a1b2',
+    cutTitle: 'A made-up article whose very long title Medium cuts short in its feed…',
+    title:
+      'A made-up article whose very long title Medium cuts short in its feed every single time',
+  },
   mediumThai: {
     slug: 'b2c3d4e5f6a1',
     title: 'บันทึกทดสอบภาษาไทยสำหรับชุดทดสอบ',
@@ -23,9 +30,9 @@ export const POSTS = {
 } as const
 
 /** Tailwind's `md`: below it the header collapses into the menu button. */
-const MENU_BREAKPOINT = 768
+export const MENU_BREAKPOINT = 768
 /** Tailwind's `lg`: below it the outline sidebar becomes a floating button. */
-const OUTLINE_BREAKPOINT = 1024
+export const OUTLINE_BREAKPOINT = 1024
 
 function viewportWidth(page: Page): number {
   return page.viewportSize()?.width ?? 0

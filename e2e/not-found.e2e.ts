@@ -8,6 +8,7 @@ test.describe('missing pages', () => {
       const response = await page.goto(path)
 
       expect(response?.status()).toBe(404)
+      await expect(page).toHaveTitle('Page not found | Ayuth Mangmesap')
       await expect(
         page.getByRole('heading', { level: 1, name: 'Page does not exist' }),
       ).toBeVisible()
